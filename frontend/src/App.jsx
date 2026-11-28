@@ -1,7 +1,7 @@
 import { useState } from "react";
-// Cleaned up the imports into one line:
 import { BrowserRouter, Routes, Route, NavLink, useLocation } from "react-router-dom";
-import { LayoutDashboard, Network, FolderSearch, Lightbulb, FlaskConical, Database } from "lucide-react";
+// FIXED: Single import for all icons
+import { LayoutDashboard, Network, FolderSearch, Lightbulb, FlaskConical, Database, Bell, UserCircle2, Activity } from "lucide-react";
 
 import Dashboard from "./pages/Dashboard";
 import CaseExplorer from "./pages/CaseExplorer";
@@ -10,7 +10,6 @@ import ProcessMap from "./pages/ProcessMap";
 import Insights from "./pages/Insights";
 import UnseenTest from "./pages/UnseenTest";
 
-// 1. The new Animated Component
 function AnimatedRoutes({ domain }) {
   const location = useLocation();
   return (
@@ -34,7 +33,7 @@ export default function App() {
     <BrowserRouter>
       <div className="flex min-h-screen bg-slate-50 text-slate-800">
         
-        <aside className="w-64 bg-slate-900 text-slate-100 flex flex-col">
+        <aside className="w-64 bg-slate-900 text-slate-100 flex flex-col shrink-0">
           <div className="p-6 border-b border-slate-800">
             <h1 className="text-lg font-bold text-white leading-tight">The Unwritten Process</h1>
             <p className="text-xs text-slate-400 mt-1">PS-03 · Operational Intelligence</p>
@@ -83,9 +82,33 @@ export default function App() {
           </div>
         </aside>
 
-        <main className="flex-1 p-8 overflow-auto">
-          {/* 2. Using the new AnimatedRoutes here instead of the old Routes block */}
-          <AnimatedRoutes domain={domain} />
+        <main className="flex-1 flex flex-col h-screen overflow-hidden">
+          
+          {/* TOP HEADER BAR */}
+          <header className="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-8 shrink-0 shadow-sm z-10">
+            <div className="flex items-center gap-4">
+              <h2 className="text-lg font-semibold text-slate-800 capitalize">
+                {domain.replace(/_/g, " ")} Workspace
+              </h2>
+              <span className="bg-emerald-100 text-emerald-700 text-xs font-bold px-2 py-1 rounded flex items-center gap-1">
+                <Activity size={12} /> System Live
+              </span>
+            </div>
+            
+            <div className="flex items-center gap-6 text-slate-500">
+              <button className="hover:text-slate-800 transition"><Bell size={20} /></button>
+              <div className="flex items-center gap-2 border-l border-slate-200 pl-6">
+                <UserCircle2 size={28} className="text-teal-600" />
+                <span className="text-sm font-medium text-slate-700">Admin User</span>
+              </div>
+            </div>
+          </header>
+
+          {/* SCROLLABLE CONTENT AREA */}
+          <div className="flex-1 p-8 overflow-auto bg-slate-50">
+            <AnimatedRoutes domain={domain} />
+          </div>
+
         </main>
 
       </div>

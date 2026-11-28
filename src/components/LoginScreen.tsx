@@ -1,5 +1,13 @@
 import { useEffect, useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import {
+  AnimatePresence,
+  motion,
+  useMotionTemplate,
+  useMotionValue,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+} from 'framer-motion';
 import {
   Activity,
   ArrowRight,
@@ -13,6 +21,7 @@ import {
   UserCheck,
   Zap,
 } from 'lucide-react';
+import { LandingLiveSandbox } from './LandingLiveSandbox';
 
 interface LoginScreenProps {
   onSelectRole: (role: 'employee' | 'organisation') => void;
@@ -23,38 +32,43 @@ interface LoginScreenProps {
 const STACK_LAYERS = [
   {
     color: '#03195b',
-    glow: 'rgba(3, 25, 91, 0.7)',
+    glow: 'rgba(3, 25, 91, 0.75)',
     textColor: '#cbe7fd',
     label: '01 • Shuffled Event Ingestion',
     metric: 'P1–P2 Pairing',
+    detail: 'Parses shuffled Excel Event_Log sheets via SheetJS and pairs Start/Complete by case_id + step_instance.',
   },
   {
     color: '#0b2cb1',
-    glow: 'rgba(11, 44, 177, 0.7)',
+    glow: 'rgba(11, 44, 177, 0.78)',
     textColor: '#e0f0ff',
     label: '02 • Dynamic SOP Conformance',
     metric: 'P3–P5 Engine',
+    detail: 'Reads Standard and Alternative routes straight from your SOP sheet—zero hardcoded step names.',
   },
   {
     color: '#1951fc',
-    glow: 'rgba(25, 81, 252, 0.75)',
+    glow: 'rgba(25, 81, 252, 0.8)',
     textColor: '#ffffff',
     label: '03 • Deviation & 5% Verdict',
     metric: 'Harmful / Beneficial',
+    detail: 'Scores cycle deltas against a transparent 5% threshold while keeping Missing Control & Unauthorized Routes rule-based Harmful.',
   },
   {
     color: '#3781fc',
-    glow: 'rgba(55, 129, 252, 0.75)',
+    glow: 'rgba(55, 129, 252, 0.8)',
     textColor: '#ffffff',
     label: '04 • Wait & What-If Simulator',
     metric: 'Formula + Assumption',
+    detail: 'Reveals exact queue bottlenecks by activity, department, and actor with live wait-reduction math.',
   },
   {
     color: '#cbe7fd',
-    glow: 'rgba(203, 231, 253, 0.85)',
+    glow: 'rgba(203, 231, 253, 0.88)',
     textColor: '#03195b',
     label: '05 • Before It Breaks Graph',
     metric: 'R1–R5 Blast Radius',
+    detail: 'Propagates provider-to-consumer contract risk across cycles with telemetry evidence and prioritized test plans.',
   },
 ];
 
@@ -70,23 +84,66 @@ export function LoginScreen({ onSelectRole, theme, onToggleTheme }: LoginScreenP
   const [tickerIdx, setTickerIdx] = useState(0);
   const [activeLayer, setActiveLayer] = useState(2);
 
+  // Scroll progress bar at top of SaaS landing page
+  const { scrollYProgress } = useScroll();
+  const smoothProgress = useSpring(scrollYProgress, { stiffness: 180, damping: 28 });
+
+  // Cursor-reactive cobalt spotlight + 3D tilt values
+  const mouseX = useMotionValue(50);
+  const mouseY = useMotionValue(30);
+  const smoothX = useSpring(mouseX, { stiffness: 90, damping: 22 });
+  const smoothY = useSpring(mouseY, { stiffness: 90, damping: 22 });
+  const spotlightBg = useMotionTemplate`radial-gradient(650px circle at ${smoothX}% ${smoothY}%, rgba(25, 81, 252, 0.22), transparent 65%)`;
+
+  const tiltX = useMotionValue(0);
+  const tiltY = useMotionValue(0);
+  const smoothTiltX = useSpring(tiltX, { stiffness: 140, damping: 20 });
+  const smoothTiltY = useSpring(tiltY, { stiffness: 140, damping: 20 });
+
   useEffect(() => {
     if (prefersReduced) return;
     const timer = setInterval(() => {
       setTickerIdx((prev) => (prev + 1) % LIVE_TICKER_EVENTS.length);
-      setActiveLayer((prev) => (prev + 1) % STACK_LAYERS.length);
     }, 2600);
     return () => clearInterval(timer);
   }, [prefersReduced]);
 
   const currentTicker = LIVE_TICKER_EVENTS[tickerIdx];
+  const selectedLayerInfo = STACK_LAYERS[activeLayer];
 
   return (
-    <div className="relative min-h-screen overflow-hidden flex flex-col">
-      {/* Drifting Obsidian-to-Cobalt Ambient Background */}
+    <div
+      className="relative min-h-screen overflow-hidden flex flex-col"
+      onMouseMove={(e) => {
+        if (prefersReduced) return;
+        const rect = e.currentTarget.getBoundingClientRect();
+        mouseX.set(((e.clientX - rect.left) / rect.width) * 100);
+        mouseY.set(((e.clientY - rect.top) / rect.height) * 100);
+      }}
+    >
+      {/* Top Scroll Progress Indicator */}
       <motion.div
         aria-hidden="true"
-        className="pointer-events-none fixed -inset-40 opacity-65"
+        className="fixed top-0 left-0 right-0 z-50 h-[3px] origin-left"
+        style={{
+          scaleX: prefersReduced ? 0 : smoothProgress,
+          background: 'linear-gradient(90deg, #0b2cb1, #1951fc, #3781fc, #cbe7fd)',
+        }}
+      />
+
+      {/* Interactive Cursor Spotlight */}
+      {!prefersReduced && (
+        <motion.div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 z-0"
+          style={{ background: spotlightBg }}
+        />
+      )}
+
+      {/* Drifting Obsidian-to-Cobalt Ambient Mesh */}
+      <motion.div
+        aria-hidden="true"
+        className="pointer-events-none fixed -inset-40 opacity-60 z-0"
         style={{
           background:
             'radial-gradient(circle at 20% 22%, rgba(25, 81, 252, 0.34), transparent 44%), radial-gradient(circle at 80% 35%, rgba(55, 129, 252, 0.25), transparent 46%), radial-gradient(circle at 50% 88%, rgba(11, 44, 177, 0.28), transparent 48%)',
@@ -125,9 +182,10 @@ export function LoginScreen({ onSelectRole, theme, onToggleTheme }: LoginScreenP
           </div>
 
           <nav className="hidden md:flex items-center gap-6 text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>
-            <a href="#live-architecture" className="hover:underline">Live Architecture</a>
+            <a href="#live-architecture" className="hover:underline">Architecture</a>
+            <a href="#interactive-sandbox" className="hover:underline">Live Sandbox</a>
             <a href="#capabilities" className="hover:underline">Capabilities</a>
-            <a href="#role-switch" className="hover:underline">Launch Workspace</a>
+            <a href="#role-switch" className="hover:underline">Launch</a>
           </nav>
 
           <div className="flex items-center gap-2.5">
@@ -156,9 +214,10 @@ export function LoginScreen({ onSelectRole, theme, onToggleTheme }: LoginScreenP
         </div>
       </header>
 
-      {/* Main SaaS Hero */}
+      {/* Main SaaS Content */}
       <main className="relative z-10 flex-1">
-        <section id="live-architecture" className="mx-auto max-w-6xl px-4 pt-12 pb-16 sm:px-6 lg:pt-16">
+        {/* Hero + 3D Interactive Cobalt Stack */}
+        <section id="live-architecture" className="mx-auto max-w-6xl px-4 pt-12 pb-12 sm:px-6 lg:pt-16">
           <div className="grid items-center gap-12 lg:grid-cols-12">
             {/* Hero Copy */}
             <motion.div
@@ -191,9 +250,7 @@ export function LoginScreen({ onSelectRole, theme, onToggleTheme }: LoginScreenP
               </p>
 
               {/* Live Animated Telemetry Ticker */}
-              <div
-                className="cobalt-glass-card rounded-2xl p-3.5 mb-7 max-w-xl"
-              >
+              <div className="cobalt-glass-card rounded-2xl p-3.5 mb-7 max-w-xl">
                 <div className="flex items-center justify-between text-[11px] font-mono-data mb-1.5" style={{ color: 'var(--text-muted)' }}>
                   <span className="inline-flex items-center gap-1.5">
                     <motion.span
@@ -206,41 +263,48 @@ export function LoginScreen({ onSelectRole, theme, onToggleTheme }: LoginScreenP
                   </span>
                   <span>Observed in browser</span>
                 </div>
-                <motion.div
-                  key={currentTicker.id}
-                  initial={prefersReduced ? false : { opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.3 }}
-                  className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono-data"
-                >
-                  <span>
-                    <strong style={{ color: 'var(--ice-glow)' }}>{currentTicker.id}</strong> &bull;{' '}
-                    <span style={{ color: 'var(--text-secondary)' }}>{currentTicker.text}</span>
-                  </span>
-                  <span
-                    className="rounded-full px-2.5 py-0.5 font-semibold"
-                    style={{
-                      background: 'rgba(255,255,255,0.08)',
-                      color: currentTicker.color,
-                    }}
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={currentTicker.id}
+                    initial={prefersReduced ? false : { opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={prefersReduced ? undefined : { opacity: 0, y: -6 }}
+                    transition={{ duration: 0.28 }}
+                    className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono-data"
                   >
-                    {currentTicker.tag}
-                  </span>
-                </motion.div>
+                    <span>
+                      <strong style={{ color: 'var(--ice-glow)' }}>{currentTicker.id}</strong> &bull;{' '}
+                      <span style={{ color: 'var(--text-secondary)' }}>{currentTicker.text}</span>
+                    </span>
+                    <span
+                      className="rounded-full px-2.5 py-0.5 font-semibold"
+                      style={{
+                        background: 'rgba(255,255,255,0.08)',
+                        color: currentTicker.color,
+                      }}
+                    >
+                      {currentTicker.tag}
+                    </span>
+                  </motion.div>
+                </AnimatePresence>
               </div>
 
               <div className="flex flex-wrap items-center gap-3">
-                <button
+                <motion.button
                   type="button"
                   onClick={() => onSelectRole('organisation')}
+                  whileHover={prefersReduced ? undefined : { scale: 1.03 }}
+                  whileTap={prefersReduced ? undefined : { scale: 0.98 }}
                   className="cobalt-pill-btn inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition cursor-pointer"
                 >
                   <span>Launch Organisation Console</span>
                   <ArrowRight className="h-4 w-4" />
-                </button>
-                <button
+                </motion.button>
+                <motion.button
                   type="button"
                   onClick={() => onSelectRole('employee')}
+                  whileHover={prefersReduced ? undefined : { scale: 1.03 }}
+                  whileTap={prefersReduced ? undefined : { scale: 0.98 }}
                   className="inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-semibold transition cursor-pointer"
                   style={{
                     background: 'var(--bg-surface)',
@@ -249,13 +313,36 @@ export function LoginScreen({ onSelectRole, theme, onToggleTheme }: LoginScreenP
                   }}
                 >
                   <span>Track a Case (Employee)</span>
-                </button>
+                </motion.button>
               </div>
             </motion.div>
 
-            {/* Volumetric Cobalt Glass Pill Stack (Inspired by Palette) */}
+            {/* 3D Tilt Volumetric Cobalt Glass Pill Stack */}
             <div className="lg:col-span-5">
-              <div className="relative mx-auto max-w-md py-4">
+              <motion.div
+                className="relative mx-auto max-w-md py-4"
+                style={
+                  prefersReduced
+                    ? undefined
+                    : {
+                        rotateX: smoothTiltX,
+                        rotateY: smoothTiltY,
+                        transformPerspective: 900,
+                      }
+                }
+                onMouseMove={(e) => {
+                  if (prefersReduced) return;
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  const px = (e.clientX - rect.left) / rect.width - 0.5;
+                  const py = (e.clientY - rect.top) / rect.height - 0.5;
+                  tiltY.set(px * 12);
+                  tiltX.set(-py * 10);
+                }}
+                onMouseLeave={() => {
+                  tiltX.set(0);
+                  tiltY.set(0);
+                }}
+              >
                 <div className="space-y-[-14px]">
                   {STACK_LAYERS.map((layer, idx) => {
                     const isFocused = idx === activeLayer;
@@ -270,36 +357,74 @@ export function LoginScreen({ onSelectRole, theme, onToggleTheme }: LoginScreenP
                             ? { opacity: 1, x: 0 }
                             : {
                                 opacity: 1,
-                                x: isFocused ? -8 : 0,
-                                scale: isFocused ? 1.03 : 1,
+                                x: isFocused ? -10 : 0,
+                                scale: isFocused ? 1.035 : 1,
                               }
                         }
-                        transition={{ duration: 0.45, delay: prefersReduced ? 0 : idx * 0.08 }}
-                        whileHover={prefersReduced ? undefined : { scale: 1.04, x: -10 }}
-                        className="relative w-full text-left rounded-full px-6 py-5 transition cursor-pointer flex items-center justify-between gap-3"
+                        transition={{ duration: 0.4, delay: prefersReduced ? 0 : idx * 0.07 }}
+                        whileHover={prefersReduced ? undefined : { scale: 1.045, x: -12 }}
+                        className="relative w-full text-left rounded-full px-6 py-5 transition cursor-pointer flex items-center justify-between gap-3 overflow-hidden"
                         style={{
-                          zIndex: idx + 1,
+                          zIndex: isFocused ? 20 : idx + 1,
                           background: `linear-gradient(180deg, ${layer.color} 0%, ${layer.color}ee 100%)`,
                           color: layer.textColor,
-                          border: '1px solid rgba(203, 231, 253, 0.48)',
+                          border: '1px solid rgba(203, 231, 253, 0.52)',
                           boxShadow: isFocused
-                            ? `0 18px 42px -8px ${layer.glow}, inset 0 2px 6px rgba(255,255,255,0.45)`
-                            : `0 12px 28px -10px rgba(0, 0, 0, 0.6), inset 0 2px 4px rgba(255,255,255,0.28)`,
+                            ? `0 20px 44px -8px ${layer.glow}, inset 0 2px 6px rgba(255,255,255,0.5)`
+                            : `0 12px 28px -10px rgba(0, 0, 0, 0.65), inset 0 2px 4px rgba(255,255,255,0.28)`,
                         }}
                       >
-                        <span className="text-xs sm:text-sm font-semibold tracking-tight">
+                        {/* Specular highlight sheen */}
+                        {isFocused && !prefersReduced && (
+                          <motion.span
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-y-0 w-24 -skew-x-12"
+                            style={{
+                              background:
+                                'linear-gradient(90deg, transparent, rgba(255,255,255,0.34), transparent)',
+                            }}
+                            initial={{ left: '-30%' }}
+                            animate={{ left: '120%' }}
+                            transition={{ duration: 1.6, repeat: Infinity, repeatDelay: 1.8 }}
+                          />
+                        )}
+                        <span className="relative z-10 text-xs sm:text-sm font-semibold tracking-tight">
                           {layer.label}
                         </span>
-                        <span className="font-mono-data text-[11px] opacity-90 shrink-0">
+                        <span className="relative z-10 font-mono-data text-[11px] opacity-90 shrink-0">
                           {layer.metric}
                         </span>
                       </motion.button>
                     );
                   })}
                 </div>
-              </div>
+
+                {/* Live layer inspector readout */}
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={selectedLayerInfo.label}
+                    initial={prefersReduced ? false : { opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={prefersReduced ? undefined : { opacity: 0, y: -6 }}
+                    transition={{ duration: 0.22 }}
+                    className="cobalt-glass-card mt-5 rounded-2xl p-3.5 text-xs"
+                  >
+                    <div className="font-mono-data font-semibold mb-1" style={{ color: 'var(--azure-bright)' }}>
+                      {selectedLayerInfo.label}
+                    </div>
+                    <p className="m-0 leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                      {selectedLayerInfo.detail}
+                    </p>
+                  </motion.div>
+                </AnimatePresence>
+              </motion.div>
             </div>
           </div>
+        </section>
+
+        {/* Interactive Live Process Sandbox */}
+        <section id="interactive-sandbox" className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
+          <LandingLiveSandbox />
         </section>
 
         {/* SaaS Capabilities Strip */}
@@ -335,6 +460,7 @@ export function LoginScreen({ onSelectRole, theme, onToggleTheme }: LoginScreenP
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.2 }}
                   transition={{ duration: 0.4, delay: prefersReduced ? 0 : idx * 0.07 }}
+                  whileHover={prefersReduced ? undefined : { y: -4 }}
                   className="cobalt-glass-card rounded-2xl p-5"
                 >
                   <div
@@ -354,7 +480,7 @@ export function LoginScreen({ onSelectRole, theme, onToggleTheme }: LoginScreenP
         </section>
 
         {/* Role Switch Cards */}
-        <section id="role-switch" className="mx-auto max-w-5xl px-4 pt-8 pb-16 sm:px-6">
+        <section id="role-switch" className="mx-auto max-w-5xl px-4 pt-6 pb-16 sm:px-6">
           <div className="text-center mb-8">
             <span
               className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-mono-data mb-3"

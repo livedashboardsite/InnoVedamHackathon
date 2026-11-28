@@ -44,7 +44,7 @@ export function AnimatedNumber({
 
 export function AnimatedBar({
   pct,
-  color = 'var(--teal-primary)',
+  color = 'linear-gradient(90deg, #0b2cb1, #1951fc, #3781fc)',
 }: {
   pct: number;
   color?: string;
@@ -59,7 +59,7 @@ export function AnimatedBar({
     >
       <motion.div
         className="h-full rounded-full"
-        style={{ background: color }}
+        style={{ background: color, boxShadow: '0 0 10px rgba(55, 129, 252, 0.35)' }}
         initial={prefersReduced ? { width: `${clamped}%` } : { width: 0 }}
         animate={{ width: `${clamped}%` }}
         transition={{ duration: prefersReduced ? 0 : 0.65, ease: [0.22, 1, 0.36, 1] }}
@@ -72,11 +72,11 @@ export function NatureBadge({ nature }: { nature: EvidenceNature }) {
   const isObserved = nature === 'Observed';
   return (
     <span
-      className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium font-mono-data"
+      className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-medium font-mono-data"
       style={{
-        background: isObserved ? 'var(--teal-soft)' : 'var(--amber-soft)',
-        color: isObserved ? 'var(--teal-primary)' : 'var(--amber-accent)',
-        border: `1px solid ${isObserved ? 'var(--teal-primary)' : 'var(--amber-accent)'}`,
+        background: isObserved ? 'var(--blue-soft)' : 'var(--amber-soft)',
+        color: isObserved ? 'var(--azure-bright)' : 'var(--amber-accent)',
+        border: `1px solid ${isObserved ? 'rgba(55, 129, 252, 0.45)' : 'rgba(251, 191, 36, 0.45)'}`,
       }}
     >
       {nature}
@@ -89,7 +89,7 @@ export function ClassificationBadge({ tag }: { tag: CaseTag }) {
   let color = 'var(--text-secondary)';
   if (tag === 'Standard') {
     bg = 'var(--blue-soft)';
-    color = 'var(--blue-sop)';
+    color = 'var(--azure-bright)';
   } else if (tag === 'Authorized alternative') {
     bg = 'var(--emerald-soft)';
     color = 'var(--emerald)';

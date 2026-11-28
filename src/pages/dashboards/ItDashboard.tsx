@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   AlertTriangle,
   BarChart3,
@@ -92,6 +93,7 @@ const MOCK_SECTIONS: Record<string, PlaceholderSectionData> = {
 
 export function ItDashboard() {
   const { user, notifySuccess } = useAuth();
+  const navigate = useNavigate();
   const [activeSection, setActiveSection] = useState('overview');
   const [tickets, setTickets] = useState<ItTicket[]>([]);
   const [loading, setLoading] = useState(true);
@@ -266,11 +268,19 @@ export function ItDashboard() {
     );
   }
 
+  function handleSelectSection(sectionId: string) {
+    if (sectionId === 'process-intelligence') {
+      navigate('/process-intelligence');
+      return;
+    }
+    setActiveSection(sectionId);
+  }
+
   return (
     <DashboardShell
       sections={SECTIONS}
       activeSectionId={activeSection}
-      onSelectSection={setActiveSection}
+      onSelectSection={handleSelectSection}
       workspaceBadge="IT Operations Workspace"
     >
       {error && (

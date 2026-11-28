@@ -2,8 +2,10 @@ import { useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   AlertCircle,
+  Database,
   Download,
   FileSpreadsheet,
+  Loader2,
   Sliders,
   Upload,
 } from 'lucide-react';
@@ -28,6 +30,20 @@ import {
 } from './uiBits';
 import { ProcessMapSvg } from './ProcessMapSvg';
 import { BeforeItBreaksView } from './BeforeItBreaksView';
+import { WaitingCasesBreakdownPanel } from './WaitingCasesBreakdownPanel';
+import { BackendValidationPanel } from './BackendValidationPanel';
+import { ProcessDiscoveryPanel } from './ProcessDiscoveryPanel';
+import { BottleneckAnalysisPanel } from './BottleneckAnalysisPanel';
+import { SopComparisonPanel } from './SopComparisonPanel';
+import { OperationalIntelligencePanel } from './OperationalIntelligencePanel';
+import { ProcessOptimizationPanel } from './ProcessOptimizationPanel';
+import { LiveOrganizationPanel } from './LiveOrganizationPanel';
+import { ApiError, getStoredToken } from '../services/apiClient';
+import { processIntelligenceService } from '../services/processIntelligenceService';
+import type {
+  BackendBottleneckAnalysis,
+  DatasetAnalyzeResponse,
+} from '../types/processIntelligence';
 
 interface OrganisationViewProps {
   analyses: Record<Exclude<DepartmentKey, 'before'>, PS03AnalysisResult>;
@@ -50,10 +66,22 @@ export function OrganisationView({
   onUpdateBeforeWorkbook,
 }: OrganisationViewProps) {
   const prefersReduced = useReducedMotion();
+  const [dataSourceMode, setDataSourceMode] = useState<'datasets' | 'live'>('datasets');
   const [activeTab, setActiveTab] = useState<DepartmentKey>('onboarding');
+  const [sectionView, setSectionView] = useState<
+    'all' | 'overview' | 'discovery' | 'sop' | 'bottlenecks' | 'intelligence' | 'cases'
+  >('all');
+  const [caseSearch, setCaseSearch] = useState<string>('');
   const [uploadStatus, setUploadStatus] = useState<{ type: 'ok' | 'err'; msg: string } | null>(null);
   const [whatIfActivity, setWhatIfActivity] = useState<string>('');
   const [whatIfReductionPct, setWhatIfReductionPct] = useState<number>(40);
+  const [backendBottlenecks, setBackendBottlenecks] = useState<
+    Partial<Record<Exclude<DepartmentKey, 'before'>, BackendBottleneckAnalysis | null>>
+  >({});
+  const [backendResults, setBackendResults] = useState<
+    Partial<Record<Exclude<DepartmentKey, 'before'>, DatasetAnalyzeResponse>>
+  >({});
+  const [isAnalyzingBackend, setIsAnalyzingBackend] = useState(false);
 
   const singleInputRef = useRef<HTMLInputElement>(null);
   const multiInputRef = useRef<HTMLInputElement>(null);
@@ -97,7 +125,35 @@ export function OrganisationView({
       } else {
         onUpdatePs03Workbook(parsed.data.departmentKey, parsed.data);
         setActiveTab(parsed.data.departmentKey);
-        messages.push(`Loaded "${file.name}" into ${parsed.data.departmentKey} (${parsed.data.cases.length} cases).`);
+        let backendNote = '';
+        if (getStoredToken()) {
+          setIsAnalyzingBackend(true);
+          try {
+            const apiRes = await processIntelligenceService.analyzeDataset(file);
+            const deptKey = parsed.data.departmentKey;
+            setBackendResults((prev) => ({
+              ...prev,
+              [deptKey]: apiRes,
+            }));
+            setBackendBottlenecks((prev) => ({
+              ...prev,
+              [deptKey]: apiRes.bottleneck_analysis,
+            }));
+            backendNote = ` + backend API analyzed ${apiRes.validation.total_cases} cases / ${apiRes.validation.total_event_records} events`;
+          } catch (err) {
+            hasError = true;
+            const errMsg =
+              err instanceof ApiError
+                ? `Backend API error (${err.status}): ${err.message}`
+                : 'Backend API analysis failed; showing client engine parity.';
+            messages.push(errMsg);
+          } finally {
+            setIsAnalyzingBackend(false);
+          }
+        }
+        messages.push(
+          `Loaded "${file.name}" into ${parsed.data.departmentKey} (${parsed.data.cases.length} cases)${backendNote}.`
+        );
       }
     }
 
@@ -138,10 +194,10 @@ export function OrganisationView({
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
           <span className="font-mono-data text-xs uppercase tracking-wider" style={{ color: 'var(--teal-primary)' }}>
-            Organisation Intelligence Workspace
+            Lumen &bull; Illuminate the Unwritten Process
           </span>
           <h1 className="font-display text-3xl font-semibold mt-1">
-            Process Reality &amp; Blast-Radius Control
+            Process Intelligence Workspace
           </h1>
         </div>
 
@@ -182,6 +238,40 @@ export function OrganisationView({
         </div>
       </div>
 
+      {/* Top Data Source Mode Switcher */}
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={() => setDataSourceMode('datasets')}
+          className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition cursor-pointer"
+          style={{
+            background: dataSourceMode === 'datasets' ? 'var(--teal-primary)' : 'var(--bg-surface)',
+            color: dataSourceMode === 'datasets' ? '#ffffff' : 'var(--text-secondary)',
+            border: '1px solid var(--border-subtle)',
+          }}
+        >
+          <FileSpreadsheet className="h-3.5 w-3.5" />
+          Uploaded Datasets (PS03 Workbooks)
+        </button>
+        <button
+          type="button"
+          onClick={() => setDataSourceMode('live')}
+          className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition cursor-pointer"
+          style={{
+            background: dataSourceMode === 'live' ? 'var(--emerald)' : 'var(--bg-surface)',
+            color: dataSourceMode === 'live' ? '#ffffff' : 'var(--text-secondary)',
+            border: '1px solid var(--border-subtle)',
+          }}
+        >
+          <Database className="h-3.5 w-3.5" />
+          Live Organization Data (MongoDB)
+        </button>
+      </div>
+
+      {dataSourceMode === 'live' ? (
+        <LiveOrganizationPanel />
+      ) : (
+        <>
       {/* Department Tabs */}
       <div
         className="flex flex-wrap items-center justify-between gap-3 rounded-2xl p-2"
@@ -268,6 +358,22 @@ export function OrganisationView({
         </div>
       </div>
 
+      {/* Upload loading banner */}
+      {isAnalyzingBackend && (
+        <div
+          role="status"
+          className="rounded-xl px-4 py-3 text-sm flex items-center gap-2.5"
+          style={{
+            background: 'var(--bg-surface)',
+            color: 'var(--teal-primary)',
+            border: '1px solid var(--teal-primary)',
+          }}
+        >
+          <Loader2 className="h-4 w-4 animate-spin shrink-0" />
+          <span>Running backend Phase A1–A3 workbook ingestion, discovery, and bottleneck analysis...</span>
+        </div>
+      )}
+
       {/* Upload feedback banner */}
       {uploadStatus && (
         <div
@@ -322,6 +428,42 @@ export function OrganisationView({
                   </div>
                 )}
 
+                {/* Section Navigation Bar */}
+                <div
+                  className="flex flex-wrap items-center gap-1.5 rounded-xl p-2"
+                  style={{ background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)' }}
+                >
+                  {(
+                    [
+                      { id: 'all', label: 'All Sections' },
+                      { id: 'overview', label: 'Overview & Map' },
+                      { id: 'discovery', label: 'Validation & Discovery' },
+                      { id: 'sop', label: 'SOP vs Actual' },
+                      { id: 'bottlenecks', label: 'Bottlenecks & Delays' },
+                      { id: 'intelligence', label: 'RCA & Optimization' },
+                      { id: 'cases', label: 'Case Explorer' },
+                    ] as const
+                  ).map((sec) => {
+                    const active = sectionView === sec.id;
+                    return (
+                      <button
+                        key={sec.id}
+                        type="button"
+                        onClick={() => setSectionView(sec.id)}
+                        className="rounded-lg px-3 py-1.5 text-xs font-medium transition cursor-pointer"
+                        style={{
+                          background: active ? 'var(--teal-primary)' : 'transparent',
+                          color: active ? '#ffffff' : 'var(--text-secondary)',
+                        }}
+                      >
+                        {sec.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {(sectionView === 'all' || sectionView === 'overview') && (
+                  <>
                 {/* Top KPIs */}
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                   <div className="rounded-2xl p-5" style={{ background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)' }}>
@@ -624,15 +766,97 @@ export function OrganisationView({
                     </div>
                   </div>
                 </div>
+                  </>
+                )}
+
+                {/* Backend Validation, Discovery & Bottleneck Analysis (when uploaded via API) */}
+                {backendResults[activeTab] && (
+                  <div
+                    key={`${activeTab}-${backendResults[activeTab]!.validation.workbook_name}-${backendResults[activeTab]!.validation.total_event_records}`}
+                    className="space-y-6"
+                  >
+                    {(sectionView === 'all' || sectionView === 'discovery') && (
+                      <>
+                        <BackendValidationPanel
+                          validation={backendResults[activeTab]!.validation}
+                        />
+                        <ProcessDiscoveryPanel
+                          discovery={backendResults[activeTab]!.process_discovery}
+                        />
+                      </>
+                    )}
+                    {(sectionView === 'all' || sectionView === 'sop') &&
+                      (backendResults[activeTab]!.sop_comparison ||
+                        backendResults[activeTab]!.process_discovery.sop_comparison) && (
+                        <SopComparisonPanel
+                          comparison={
+                            (backendResults[activeTab]!.sop_comparison ||
+                              backendResults[activeTab]!.process_discovery.sop_comparison)!
+                          }
+                        />
+                      )}
+                    {(sectionView === 'all' || sectionView === 'bottlenecks') &&
+                      backendResults[activeTab]!.bottleneck_analysis && (
+                        <BottleneckAnalysisPanel
+                          bottlenecks={backendResults[activeTab]!.bottleneck_analysis!}
+                        />
+                      )}
+                    {(sectionView === 'all' || sectionView === 'intelligence') &&
+                      (backendResults[activeTab]!.operational_intelligence ||
+                        backendResults[activeTab]!.process_discovery.operational_intelligence) && (
+                        <OperationalIntelligencePanel
+                          intelligence={
+                            (backendResults[activeTab]!.operational_intelligence ||
+                              backendResults[activeTab]!.process_discovery.operational_intelligence)!
+                          }
+                        />
+                      )}
+                    {(sectionView === 'all' || sectionView === 'intelligence') &&
+                      (backendResults[activeTab]!.process_optimization ||
+                        backendResults[activeTab]!.process_discovery.process_optimization) && (
+                        <ProcessOptimizationPanel
+                          optimization={
+                            (backendResults[activeTab]!.process_optimization ||
+                              backendResults[activeTab]!.process_discovery.process_optimization)!
+                          }
+                        />
+                      )}
+                  </div>
+                )}
+
+                {/* Waiting & Delay Classification Breakdown */}
+                {(sectionView === 'all' || sectionView === 'bottlenecks') && (
+                  <WaitingCasesBreakdownPanel
+                    key={`waiting-${activeTab}-${currentAnalysis.fileName}-${currentAnalysis.cases.length}`}
+                    analysis={currentAnalysis}
+                    backendBottlenecks={backendBottlenecks[activeTab]}
+                  />
+                )}
 
                 {/* Reconstructed Cases Table */}
+                {(sectionView === 'all' || sectionView === 'cases') && (
                 <div
-                  className="rounded-2xl p-5 overflow-x-auto"
+                  className="rounded-2xl p-5 overflow-x-auto space-y-3"
                   style={{ background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)' }}
                 >
-                  <div className="flex items-center justify-between mb-3">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
                     <h2 className="font-display text-xl font-semibold">Reconstructed Cases</h2>
-                    <NatureBadge nature="Observed" />
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="search"
+                        value={caseSearch}
+                        onChange={(e) => setCaseSearch(e.target.value)}
+                        placeholder="Search case ID, status, or activity..."
+                        aria-label="Search reconstructed cases"
+                        className="rounded-xl px-3 py-1.5 text-xs font-mono-data w-60"
+                        style={{
+                          background: 'var(--bg-elevated)',
+                          color: 'var(--text-primary)',
+                          border: '1px solid var(--border-strong)',
+                        }}
+                      />
+                      <NatureBadge nature="Observed" />
+                    </div>
                   </div>
                   <table className="w-full text-left text-sm">
                     <thead>
@@ -645,7 +869,18 @@ export function OrganisationView({
                       </tr>
                     </thead>
                     <tbody>
-                      {currentAnalysis.cases.map((c) => (
+                      {currentAnalysis.cases
+                        .filter((c) => {
+                          const q = caseSearch.trim().toLowerCase();
+                          if (!q) return true;
+                          return (
+                            c.case_id.toLowerCase().includes(q) ||
+                            c.status.toLowerCase().includes(q) ||
+                            c.tags.some((t) => t.toLowerCase().includes(q)) ||
+                            c.orderedPath.some((p) => p.toLowerCase().includes(q))
+                          );
+                        })
+                        .map((c) => (
                         <tr key={c.case_id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
                           <td className="py-3 pr-3 font-mono-data font-semibold">
                             {c.case_id}
@@ -677,11 +912,14 @@ export function OrganisationView({
                     </tbody>
                   </table>
                 </div>
+                )}
               </>
             )
           )}
         </motion.div>
       </AnimatePresence>
+        </>
+      )}
     </div>
   );
 }

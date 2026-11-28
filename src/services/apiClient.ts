@@ -1,4 +1,12 @@
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/$/, '');
+function resolveApiBaseUrl(rawBaseUrl?: string): string {
+  const trimmed = (rawBaseUrl || '').trim().replace(/\/+$/, '');
+  if (!trimmed) return '/api';
+  if (trimmed === '/api' || trimmed.endsWith('/api')) return trimmed;
+  if (/^https?:\/\//i.test(trimmed)) return `${trimmed}/api`;
+  return trimmed;
+}
+
+export const API_BASE_URL = resolveApiBaseUrl(import.meta.env.VITE_API_BASE_URL);
 const TOKEN_STORAGE_KEY = 'innovedam_auth_token';
 
 export class ApiError extends Error {
@@ -57,7 +65,7 @@ export async function apiRequest<T>(
   const { authenticated = false, headers, ...rest } = options;
   const requestHeaders = new Headers(headers);
 
-  if (!requestHeaders.has('Content-Type') && rest.body) {
+  if (!requestHeaders.has('Content-Type') && rest.body && !(rest.body instanceof FormData)) {
     requestHeaders.set('Content-Type', 'application/json');
   }
 
@@ -69,10 +77,18 @@ export async function apiRequest<T>(
   }
 
   const normalizedPath = path.startsWith('/') ? path : `/${path}`;
-  const response = await fetch(`${API_BASE_URL}${normalizedPath}`, {
-    ...rest,
-    headers: requestHeaders,
-  });
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE_URL}${normalizedPath}`, {
+      ...rest,
+      headers: requestHeaders,
+    });
+  } catch {
+    throw new ApiError(
+      'Unable to reach the backend server. Please verify the API is running and try again.',
+      503
+    );
+  }
 
   let parsed: unknown = null;
   const contentType = response.headers.get('content-type') || '';

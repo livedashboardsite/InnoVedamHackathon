@@ -1,33 +1,32 @@
 @import "tailwindcss";
 
 :root {
-  /* Enterprise SaaS Light Theme — White, Light-Gray, Deep Navy & Purple */
-  --bg-canvas: #f8fafc;
+  /* Lumen Enterprise Light Theme — Deep Navy, Royal Blue, Electric Blue, Ice Blue & White */
+  --bg-canvas: #f6f9ff;
   --bg-surface: #ffffff;
-  --bg-elevated: #f1f5f9;
-  --bg-subtle: #e2e8f0;
-  --text-primary: #0f172a;
-  --text-secondary: #334155;
-  --text-muted: #64748b;
-  --border-subtle: #e2e8f0;
-  --border-strong: #cbd5e1;
+  --bg-elevated: #eef4ff;
+  --bg-subtle: #dbeafe;
+  --text-primary: #050505;
+  --text-secondary: #1e293b;
+  --text-muted: #475569;
+  --border-subtle: #dbe7fb;
+  --border-strong: #bfdbfe;
 
-  --accent-primary: #6d28d9;
-  --accent-hover: #5b21b6;
-  --accent-soft: #f5f3ff;
-  --accent-border: #ddd6fe;
+  --accent-primary: #1951fc;
+  --accent-hover: #0b2cb1;
+  --accent-soft: #eef5ff;
+  --accent-border: #cbeaff;
 
-  /* Cobalt & Sapphire Palette Tokens (Process Intelligence) */
+  /* Official Lumen Palette Tokens */
   --sapphire-deep: #03195b;
   --cobalt-royal: #0b2cb1;
   --cobalt-electric: #1951fc;
   --azure-bright: #3781fc;
-  --ice-glow: #cbe7fd;
+  --ice-glow: #cbeaff;
 
-  /* Preserved tokens for Process Intelligence components */
-  --teal-primary: #6d28d9;
-  --teal-soft: rgba(109, 40, 217, 0.1);
-  --teal-glow: rgba(109, 40, 217, 0.18);
+  --teal-primary: #1951fc;
+  --teal-soft: rgba(25, 81, 252, 0.1);
+  --teal-glow: rgba(55, 129, 252, 0.24);
   --amber-accent: #d97706;
   --amber-soft: rgba(217, 119, 6, 0.12);
   --danger: #dc2626;
@@ -36,26 +35,31 @@
   --blue-soft: rgba(25, 81, 252, 0.12);
   --emerald: #059669;
   --emerald-soft: rgba(5, 150, 105, 0.1);
-  --shadow-card: 0 10px 30px -12px rgba(15, 23, 42, 0.08);
+  --shadow-card: 0 12px 32px -14px rgba(3, 25, 91, 0.12);
 }
 
 html.dark {
-  /* Dark Theme — Obsidian Void, Midnight Sapphire, Electric Cobalt & Ice Highlight */
-  --bg-canvas: #02050d;
-  --bg-surface: rgba(6, 17, 46, 0.78);
-  --bg-elevated: rgba(9, 27, 78, 0.72);
+  /* Lumen Dark Theme — Near Black, Deep Navy, Electric Blue & Ice Blue */
+  --bg-canvas: #050505;
+  --bg-surface: rgba(3, 25, 91, 0.62);
+  --bg-elevated: rgba(11, 44, 177, 0.26);
   --bg-subtle: rgba(25, 81, 252, 0.18);
-  --text-primary: #f0f8ff;
-  --text-secondary: #cbe7fd;
-  --text-muted: #7aa7e8;
-  --border-subtle: rgba(55, 129, 252, 0.22);
-  --border-strong: rgba(203, 231, 253, 0.36);
+  --text-primary: #ffffff;
+  --text-secondary: #cbeaff;
+  --text-muted: #8ab8ff;
+  --border-subtle: rgba(55, 129, 252, 0.26);
+  --border-strong: rgba(203, 234, 255, 0.36);
+
+  --accent-primary: #3781fc;
+  --accent-hover: #1951fc;
+  --accent-soft: rgba(25, 81, 252, 0.2);
+  --accent-border: rgba(203, 234, 255, 0.32);
 
   --sapphire-deep: #03195b;
   --cobalt-royal: #0b2cb1;
   --cobalt-electric: #1951fc;
   --azure-bright: #3781fc;
-  --ice-glow: #cbe7fd;
+  --ice-glow: #cbeaff;
 
   --teal-primary: #3781fc;
   --teal-soft: rgba(25, 81, 252, 0.22);
@@ -91,23 +95,24 @@ body {
   font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 }
 
-/* Specular Volumetric Cobalt Glass Surfaces */
+/* Specular Volumetric Lumen Cobalt Glass Surfaces */
 .cobalt-glass-card {
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   box-shadow:
     var(--shadow-card),
-    inset 0 1px 0 0 rgba(203, 231, 253, 0.22);
+    inset 0 1px 0 0 rgba(203, 234, 255, 0.25);
   backdrop-filter: blur(18px);
 }
 
 .cobalt-pill-btn {
   background: linear-gradient(135deg, #0b2cb1 0%, #1951fc 52%, #3781fc 100%);
   color: #ffffff;
-  border: 1px solid rgba(203, 231, 253, 0.45);
+  border: 1px solid rgba(203, 234, 255, 0.48);
   box-shadow:
-    0 10px 28px -6px rgba(25, 81, 252, 0.55),
-    inset 0 1px 1px rgba(203, 231, 253, 0.55);
+    0 10px 28px -6px rgba(25, 81, 252, 0.45),
+    inset 0 1px 1px rgba(203, 234, 255, 0.5);
+  transition: filter 0.15s ease, transform 0.15s ease;
 }
 
 .cobalt-pill-btn:hover {
@@ -115,17 +120,31 @@ body {
 }
 
 .cobalt-gradient-text {
-  background: linear-gradient(95deg, #3781fc 0%, #cbe7fd 52%, #3781fc 100%);
+  background: linear-gradient(95deg, #3781fc 0%, #cbeaff 52%, #3781fc 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
 html:not(.dark) .cobalt-gradient-text {
-  background: linear-gradient(95deg, #03195b 0%, #1951fc 52%, #3781fc 100%);
+  background: linear-gradient(95deg, #03195b 0%, #0b2cb1 45%, #1951fc 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+
+@keyframes lumenPulse {
+  0%, 100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.95;
+  }
+}
+
+.lumen-skeleton {
+  animation: lumenPulse 1.6s ease-in-out infinite;
+  background: var(--bg-elevated);
 }
 
 /* Accessible focus outlines */
@@ -139,6 +158,5 @@ html:not(.dark) .cobalt-gradient-text {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
   }
 }

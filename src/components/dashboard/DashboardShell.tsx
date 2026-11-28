@@ -1,7 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import {
   Building2,
-  GitBranch,
   LogOut,
   Menu,
   X,
@@ -9,6 +8,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { ROLE_LABELS } from '../../types/auth';
+import { LumenLogo } from '../common/LumenLogo';
 
 export interface NavSectionItem {
   id: string;
@@ -39,19 +39,7 @@ export function DashboardShell({
   const sidebarContent = (
     <div className="flex h-full flex-col bg-white border-r border-slate-200">
       <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-700 text-white shadow-xs">
-            <GitBranch className="h-4.5 w-4.5" />
-          </div>
-          <div>
-            <div className="font-display text-sm font-bold text-slate-900">
-              InnoVedam
-            </div>
-            <div className="text-[11px] font-medium text-violet-700">
-              The Unwritten Process
-            </div>
-          </div>
-        </div>
+        <LumenLogo size="md" showTagline darkText />
         <button
           type="button"
           onClick={() => setMobileMenuOpen(false)}
@@ -88,13 +76,13 @@ export function DashboardShell({
               }}
               className={`w-full flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition cursor-pointer ${
                 isActive
-                  ? 'bg-violet-50 text-violet-800 border border-violet-200 shadow-2xs'
+                  ? 'bg-[#eef5ff] text-[#0B2CB1] border border-[#cbeaff] shadow-2xs'
                   : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 border border-transparent'
               }`}
             >
               <Icon
                 className={`h-4 w-4 shrink-0 ${
-                  isActive ? 'text-violet-700' : 'text-slate-400'
+                  isActive ? 'text-[#1951FC]' : 'text-slate-400'
                 }`}
               />
               <span className="truncate">{item.label}</span>
@@ -179,11 +167,12 @@ export function DashboardShell({
             </div>
 
             <div className="flex items-center gap-2">
-              <span className="inline-flex items-center rounded-full border border-violet-200 bg-violet-50 px-3 py-1 text-xs font-semibold text-violet-700">
+              <span className="inline-flex items-center rounded-full border border-[#cbeaff] bg-[#eef5ff] px-3 py-1 text-xs font-semibold text-[#0B2CB1]">
                 {user ? ROLE_LABELS[user.role] : 'Authenticated'}
               </span>
-              <span className="hidden sm:inline-flex items-center rounded-full border border-slate-200 bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">
-                Phase 1 Placeholder
+              <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                Lumen Live
               </span>
             </div>
           </div>

@@ -16,6 +16,10 @@ class EventRecord:
     lifecycle: str = "complete"
     duration_minutes: Optional[float] = None
     metadata: Dict[str, Any] = field(default_factory=dict)
+    event_id: Optional[str] = None
+    step_instance: Optional[str] = None
+    department: Optional[str] = None
+    system: Optional[str] = None
 
 
 @dataclass(frozen=True)
@@ -39,6 +43,12 @@ class StepTiming:
     actor: str
     wait_minutes: float
     processing_minutes: float
+    step_instance: Optional[str] = None
+    lifecycle: str = "complete"
+    department: Optional[str] = None
+    start_timestamp: Optional[datetime] = None
+    complete_timestamp: Optional[datetime] = None
+    has_paired_start_complete: bool = False
 
 
 @dataclass
@@ -54,6 +64,13 @@ class ReconstructedCase:
     longest_wait_step: Optional[str]
     longest_wait_minutes: float
     is_incomplete: bool
+    opened_at: Optional[datetime] = None
+    status: str = "Completed"
+    route_authorization: str = "Standard"
+    priority: Optional[str] = None
+    complexity: Optional[str] = None
+    channel: Optional[str] = None
+    site: Optional[str] = None
 
 
 @dataclass
@@ -78,6 +95,29 @@ class DeviationFinding:
     is_harmful: bool
     is_beneficial_alternative: bool
     evidence: Dict[str, Any]
+    needs_investigation: bool = False
+
+
+@dataclass
+class WorkbookValidationReport:
+    """Data-quality and structural validation summary for a PS03 Excel workbook."""
+
+    workbook_name: str
+    total_cases: int
+    total_event_records: int
+    total_employees: int
+    total_activities: int
+    start_events_count: int
+    complete_events_count: int
+    unmatched_lifecycle_events: int
+    duplicate_events: int
+    missing_case_references: int
+    missing_employee_references: int
+    standard_sop_activities: List[str]
+    approved_alternative_activities: List[List[str]]
+    missing_or_invalid_timestamps: int
+    unmatched_lifecycle_details: List[Dict[str, Any]] = field(default_factory=list)
+    duplicate_event_ids: List[str] = field(default_factory=list)
 
 
 @dataclass

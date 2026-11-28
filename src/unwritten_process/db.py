@@ -92,3 +92,10 @@ class DatabaseManager:
         db["event_logs"].create_index([("organization_id", ASCENDING), ("timestamp", ASCENDING)])
         db["event_logs"].create_index([("organization_id", ASCENDING), ("case_id", ASCENDING)])
         db["event_logs"].create_index([("organization_id", ASCENDING), ("process_name", ASCENDING)])
+        db["sops"].create_index(
+            [("organization_id", ASCENDING), ("process_name", ASCENDING), ("sop_name", ASCENDING)],
+            unique=True,
+        )
+        db["sops"].create_index(
+            [("organization_id", ASCENDING), ("process_name", ASCENDING), ("is_active", ASCENDING)]
+        )

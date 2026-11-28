@@ -20,8 +20,8 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
   const location = useLocation();
   const [backendAuthorized, setBackendAuthorized] = useState<'checking' | 'ok' | 'denied'>('checking');
 
-  const expectedRole = allowedRoles[0];
   const hasFrontendRoleMatch = Boolean(user && allowedRoles.includes(user.role));
+  const roleToVerify = user?.role ?? allowedRoles[0];
 
   useEffect(() => {
     let active = true;
@@ -32,7 +32,7 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
 
     setBackendAuthorized('checking');
     authService
-      .verifyRoleDashboard(expectedRole)
+      .verifyRoleDashboard(roleToVerify)
       .then(() => {
         if (active) setBackendAuthorized('ok');
       })
@@ -48,7 +48,7 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
     return () => {
       active = false;
     };
-  }, [expectedRole, hasFrontendRoleMatch, isAuthenticated, isInitializing, logout, user]);
+  }, [roleToVerify, hasFrontendRoleMatch, isAuthenticated, isInitializing, logout, user]);
 
   if (isInitializing) {
     return <FullPageLoader label="Verifying your enterprise session..." />;

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { Activity, GitBranch, Lock, ShieldCheck } from 'lucide-react';
+import { Activity, Lock, ShieldCheck } from 'lucide-react';
+import { LumenLogo } from '../common/LumenLogo';
 
 interface AuthLayoutProps {
   title: string;
@@ -20,24 +21,21 @@ export function AuthLayout({
       {/* Left Enterprise Brand Panel */}
       <aside className="lg:w-[42%] xl:w-[38%] bg-white border-b lg:border-b-0 lg:border-r border-slate-200 px-6 py-8 sm:px-10 lg:py-12 flex flex-col justify-between">
         <div>
-          <Link to="/login" className="inline-flex items-center gap-3 group">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-700 text-white shadow-sm">
-              <GitBranch className="h-5 w-5" />
-            </div>
-            <div>
-              <div className="font-display text-lg font-bold tracking-tight text-slate-900">
-                InnoVedam
-              </div>
-              <div className="text-xs font-medium text-violet-700">
-                The Unwritten Process
-              </div>
-            </div>
+          <Link to="/login" className="inline-flex items-center group">
+            <LumenLogo size="lg" showTagline darkText />
           </Link>
 
           <div className="mt-10 max-w-md">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-violet-50 border border-violet-200 px-3 py-1 text-xs font-semibold text-violet-700">
+            <span
+              className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold"
+              style={{
+                background: '#eef5ff',
+                border: '1px solid #cbeaff',
+                color: '#0B2CB1',
+              }}
+            >
               <ShieldCheck className="h-3.5 w-3.5" />
-              AI-Powered Process Intelligence
+              Lumen Process Intelligence
             </span>
             <h1 className="mt-4 font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
               Discover how your organization actually operates.
@@ -78,7 +76,7 @@ export function AuthLayout({
         </div>
 
         <div className="mt-8 hidden lg:flex items-center justify-between text-xs text-slate-500 border-t border-slate-100 pt-5">
-          <span>InnoVedam 2026 &bull; Enterprise Platform</span>
+          <span>Lumen &bull; Illuminate the Unwritten Process</span>
           <span>JWT + bcrypt + MongoDB</span>
         </div>
       </aside>

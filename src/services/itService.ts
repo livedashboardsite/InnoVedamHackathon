@@ -1,12 +1,10 @@
-import { ApiError, apiRequest, getStoredToken } from './apiClient';
+import { API_BASE_URL, ApiError, apiRequest, getStoredToken } from './apiClient';
 import type {
   ItTicket,
   TicketCategory,
   TicketPriority,
   TicketStatus,
 } from '../types/it';
-
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/$/, '');
 
 export const itService = {
   listMyTickets(): Promise<ItTicket[]> {

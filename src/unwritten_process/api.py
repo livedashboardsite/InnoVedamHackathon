@@ -15,6 +15,7 @@ from .pipeline import analyze_logs
 try:
     from fastapi import FastAPI, HTTPException, Request, status
     from fastapi.middleware.cors import CORSMiddleware
+    from fastapi.responses import JSONResponse
     from pymongo.database import Database
     from pymongo.errors import PyMongoError
 
@@ -23,6 +24,7 @@ try:
     from .db import DatabaseManager
     from .hr import hr_router
     from .it import it_router
+    from .process_intelligence import pi_router
 except ImportError:  # pragma: no cover - optional dependency for stdlib-only core
     FastAPI = None  # type: ignore
     HTTPException = Exception  # type: ignore
@@ -72,11 +74,14 @@ def create_app(
         finally:
             db_manager.close()
 
-    resolved_cors = (
-        settings.cors_origins
-        if settings is not None
-        else ["http://localhost:5173", "http://127.0.0.1:5173"]
-    )
+    resolved_cors = ["http://localhost:5173", "http://127.0.0.1:5173"]
+    if settings is not None:
+        resolved_cors = settings.cors_origins
+    else:
+        try:
+            resolved_cors = get_settings().cors_origins
+        except RuntimeError:
+            pass
 
     app = FastAPI(
         title="InnoVedam - The Unwritten Process API",
@@ -91,6 +96,15 @@ def create_app(
         allow_methods=["*"],
         allow_headers=["*"],
     )
+
+    @app.exception_handler(PyMongoError)
+    def handle_pymongo_error(_request: Request, _exc: PyMongoError) -> JSONResponse:
+        return JSONResponse(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            content={
+                "detail": "Database is temporarily unavailable. Please verify MongoDB connectivity and retry."
+            },
+        )
 
     @app.get("/health")
     def health() -> Dict[str, str]:
@@ -132,6 +146,7 @@ def create_app(
     app.include_router(dashboard_router)
     app.include_router(hr_router)
     app.include_router(it_router)
+    app.include_router(pi_router)
 
     return app
 

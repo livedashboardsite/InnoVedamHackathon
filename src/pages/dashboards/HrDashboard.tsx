@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   Activity,
   BarChart3,
@@ -8,6 +9,7 @@ import {
   CalendarDays,
   CheckSquare,
   ClipboardList,
+  GitMerge,
   LayoutDashboard,
   Users,
 } from 'lucide-react';
@@ -34,16 +36,26 @@ const SECTIONS: NavSectionItem[] = [
   { id: 'hr-analytics', label: 'HR Analytics', icon: BarChart3 },
   { id: 'events', label: 'Event Logs', icon: Activity },
   { id: 'notifications', label: 'Notifications', icon: Bell },
+  { id: 'process-intelligence', label: 'Process Intelligence', icon: GitMerge },
 ];
 
 export function HrDashboard() {
+  const navigate = useNavigate();
   const [activeSection, setActiveSection] = useState('overview');
+
+  function handleSelectSection(sectionId: string) {
+    if (sectionId === 'process-intelligence') {
+      navigate('/process-intelligence');
+      return;
+    }
+    setActiveSection(sectionId);
+  }
 
   return (
     <DashboardShell
       sections={SECTIONS}
       activeSectionId={activeSection}
-      onSelectSection={setActiveSection}
+      onSelectSection={handleSelectSection}
       workspaceBadge="HR Management Workspace"
     >
       {activeSection === 'overview' && <HrOverviewTab onNavigate={setActiveSection} />}

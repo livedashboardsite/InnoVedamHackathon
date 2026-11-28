@@ -12,6 +12,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { LandingLiveSandbox } from './LandingLiveSandbox';
+import { LumenLogo } from './common/LumenLogo';
 
 interface LoginScreenProps {
   onSelectRole: (role: 'employee' | 'organisation') => void;
@@ -75,15 +76,7 @@ export function LoginScreen({ onSelectRole, theme, onToggleTheme }: LoginScreenP
         }}
       >
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
-          <div className="flex items-center gap-2.5">
-            <span
-              className="inline-block h-2.5 w-2.5 rounded-full"
-              style={{ background: '#1951fc', boxShadow: '0 0 12px #3781fc' }}
-            />
-            <span className="font-display text-lg font-semibold tracking-tight">
-              Unwritten Process
-            </span>
-          </div>
+          <LumenLogo size="sm" showTagline />
 
           <nav className="hidden md:flex items-center gap-6 text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>
             <a href="#interactive-sandbox" className="hover:underline">Live Sandbox</a>

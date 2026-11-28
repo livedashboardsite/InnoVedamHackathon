@@ -107,6 +107,9 @@ function ProcessIntelligenceWorkspace({ initialSelfTest = false }: { initialSelf
         showSelfTest={showSelfTest}
         onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
         onToggleSelfTest={() => setShowSelfTest((s) => !s)}
+        onBackToDashboard={
+          user ? () => navigate(ROLE_DASHBOARD_PATHS[user.role]) : undefined
+        }
         onSignOut={() => {
           logout();
           navigate('/login', { replace: true });

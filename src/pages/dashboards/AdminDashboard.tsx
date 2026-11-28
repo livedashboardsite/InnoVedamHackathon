@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   Building,
   Check,
@@ -181,6 +182,7 @@ const MOCK_SECTIONS: Record<string, PlaceholderSectionData> = {
 
 export function AdminDashboard() {
   const { organization, notifySuccess } = useAuth();
+  const navigate = useNavigate();
   const [activeSection, setActiveSection] = useState('overview');
 
   // Real invitation & member management for Organization Admin
@@ -268,11 +270,19 @@ export function AdminDashboard() {
     window.setTimeout(() => setCopiedCode(null), 2000);
   }
 
+  function handleSelectSection(sectionId: string) {
+    if (sectionId === 'process-intelligence') {
+      navigate('/process-intelligence');
+      return;
+    }
+    setActiveSection(sectionId);
+  }
+
   return (
     <DashboardShell
       sections={SECTIONS}
       activeSectionId={activeSection}
-      onSelectSection={setActiveSection}
+      onSelectSection={handleSelectSection}
       workspaceBadge="Organization Admin Console"
     >
       {activeSection === 'roles' ? (

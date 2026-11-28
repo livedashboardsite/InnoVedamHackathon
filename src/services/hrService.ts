@@ -1,4 +1,4 @@
-import { ApiError, apiRequest, getStoredToken } from './apiClient';
+import { API_BASE_URL, ApiError, apiRequest, getStoredToken } from './apiClient';
 import type {
   AttendanceCorrectionRequest,
   AttendanceRecord,
@@ -25,8 +25,6 @@ import type {
   TaskPriority,
   TaskStatus,
 } from '../types/hr';
-
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/$/, '');
 
 async function uploadMultipart<T>(path: string, file: File): Promise<T> {
   const formData = new FormData();

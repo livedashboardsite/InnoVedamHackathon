@@ -1,53 +1,35 @@
 @import "tailwindcss";
 
 :root {
-  /* Light Theme — Seafoam Ivory & Deep Teal Ink */
-  --bg-canvas: #f2f7f6;
+  /* Enterprise SaaS Light Theme — White, Light-Gray, Deep Navy & Purple */
+  --bg-canvas: #f8fafc;
   --bg-surface: #ffffff;
-  --bg-elevated: #e7f0ee;
-  --bg-subtle: #dbe8e6;
-  --text-primary: #062124;
-  --text-secondary: #37575b;
-  --text-muted: #5f7e82;
-  --border-subtle: rgba(6, 33, 36, 0.12);
-  --border-strong: rgba(6, 33, 36, 0.24);
-  --teal-primary: #0f766e;
-  --teal-soft: rgba(15, 118, 110, 0.12);
-  --teal-glow: rgba(15, 118, 110, 0.24);
-  --amber-accent: #d97706;
-  --amber-soft: rgba(217, 119, 6, 0.13);
-  --danger: #dc2626;
-  --danger-soft: rgba(220, 38, 38, 0.12);
-  --blue-sop: #0284c7;
-  --blue-soft: rgba(2, 132, 199, 0.12);
-  --emerald: #059669;
-  --emerald-soft: rgba(5, 150, 105, 0.12);
-  --shadow-card: 0 12px 32px -12px rgba(6, 33, 36, 0.12);
-}
+  --bg-elevated: #f1f5f9;
+  --bg-subtle: #e2e8f0;
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
+  --border-subtle: #e2e8f0;
+  --border-strong: #cbd5e1;
 
-html.dark {
-  /* Dark Theme — Deep Teal-Black, Electric Teal & Warm Amber */
-  --bg-canvas: #051215;
-  --bg-surface: #091d22;
-  --bg-elevated: #0e282e;
-  --bg-subtle: #14363e;
-  --text-primary: #ecf7f6;
-  --text-secondary: #a7c7c4;
-  --text-muted: #709693;
-  --border-subtle: rgba(167, 199, 196, 0.14);
-  --border-strong: rgba(167, 199, 196, 0.28);
-  --teal-primary: #14b8a6;
-  --teal-soft: rgba(20, 184, 166, 0.15);
-  --teal-glow: rgba(20, 184, 166, 0.32);
-  --amber-accent: #f59e0b;
-  --amber-soft: rgba(245, 158, 11, 0.16);
-  --danger: #f87171;
-  --danger-soft: rgba(248, 113, 113, 0.15);
-  --blue-sop: #38bdf8;
-  --blue-soft: rgba(56, 189, 248, 0.16);
-  --emerald: #34d399;
-  --emerald-soft: rgba(52, 211, 153, 0.15);
-  --shadow-card: 0 20px 50px -18px rgba(0, 0, 0, 0.65);
+  --accent-primary: #6d28d9;
+  --accent-hover: #5b21b6;
+  --accent-soft: #f5f3ff;
+  --accent-border: #ddd6fe;
+
+  /* Preserved tokens for existing Process Intelligence components */
+  --teal-primary: #6d28d9;
+  --teal-soft: rgba(109, 40, 217, 0.1);
+  --teal-glow: rgba(109, 40, 217, 0.18);
+  --amber-accent: #d97706;
+  --amber-soft: rgba(217, 119, 6, 0.12);
+  --danger: #dc2626;
+  --danger-soft: rgba(220, 38, 38, 0.1);
+  --blue-sop: #2563eb;
+  --blue-soft: rgba(37, 99, 235, 0.1);
+  --emerald: #059669;
+  --emerald-soft: rgba(5, 150, 105, 0.1);
+  --shadow-card: 0 10px 30px -12px rgba(15, 23, 42, 0.08);
 }
 
 * {
@@ -58,26 +40,23 @@ body {
   margin: 0;
   background-color: var(--bg-canvas);
   color: var(--text-primary);
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   -webkit-font-smoothing: antialiased;
-  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
-h1, h2, h3, .font-display {
-  font-family: 'Fraunces', Georgia, serif;
+.font-display {
+  font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 .font-mono-data {
   font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 }
 
-/* Accessible focus outlines */
 :focus-visible {
-  outline: 2px solid var(--amber-accent);
+  outline: 2px solid var(--accent-primary);
   outline-offset: 2px;
 }
 
-/* Reduced motion safeguard */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

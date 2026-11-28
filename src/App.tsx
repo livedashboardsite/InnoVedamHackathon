@@ -1,105 +1,120 @@
-import { useEffect, useMemo, useState } from 'react';
-import { MotionConfig } from 'framer-motion';
-import { analyzePS03Workbook } from './engine';
-import type {
-  BeforeItBreaksWorkbookData,
-  DepartmentKey,
-  PS03WorkbookData,
-} from './engine/types';
-import {
-  createSyntheticBeforeItBreaks,
-  createSyntheticIncident,
-  createSyntheticOnboarding,
-  createSyntheticProcure,
-} from './data/syntheticDatasets';
-import { LoginScreen } from './components/LoginScreen';
-import { TopNav } from './components/TopNav';
-import { EmployeeView } from './components/EmployeeView';
-import { OrganisationView } from './components/OrganisationView';
-import { SelfTestView } from './components/SelfTestView';
+import type { ReactNode } from 'react';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AuthProvider, useAuth } from './context/AuthContext';
+import { ProtectedRoute } from './components/auth/ProtectedRoute';
+import { FullPageLoader, ToastContainer } from './components/common/FormControls';
+import { CreateOrganizationPage } from './pages/auth/CreateOrganizationPage';
+import { SignupLandingPage } from './pages/auth/SignupLandingPage';
+import { ForgotPasswordPage } from './pages/auth/ForgotPasswordPage';
+import { JoinOrganizationPage } from './pages/auth/JoinOrganizationPage';
+import { LoginPage } from './pages/auth/LoginPage';
+import { AdminDashboard } from './pages/dashboards/AdminDashboard';
+import { EmployeeDashboard } from './pages/dashboards/EmployeeDashboard';
+import { HrDashboard } from './pages/dashboards/HrDashboard';
+import { ItDashboard } from './pages/dashboards/ItDashboard';
+import { ROLE_DASHBOARD_PATHS } from './types/auth';
+
+function PublicOnlyRoute({ children }: { children: ReactNode }) {
+  const { user, isAuthenticated, isInitializing } = useAuth();
+  if (isInitializing) {
+    return <FullPageLoader label="Checking session..." />;
+  }
+  if (isAuthenticated && user) {
+    return <Navigate to={ROLE_DASHBOARD_PATHS[user.role]} replace />;
+  }
+  return <>{children}</>;
+}
+
+function RootRedirect() {
+  const { user, isAuthenticated, isInitializing } = useAuth();
+  if (isInitializing) {
+    return <FullPageLoader label="Loading InnoVedam..." />;
+  }
+  if (isAuthenticated && user) {
+    return <Navigate to={ROLE_DASHBOARD_PATHS[user.role]} replace />;
+  }
+  return <Navigate to="/login" replace />;
+}
 
 export function App() {
-  const [role, setRole] = useState<'employee' | 'organisation' | null>(null);
-  const [theme, setTheme] = useState<'dark' | 'light'>('dark');
-  const [showSelfTest, setShowSelfTest] = useState(false);
-
-  const [ps03Workbooks, setPs03Workbooks] = useState<
-    Record<Exclude<DepartmentKey, 'before'>, PS03WorkbookData>
-  >(() => ({
-    onboarding: createSyntheticOnboarding(),
-    incident: createSyntheticIncident(),
-    procure: createSyntheticProcure(),
-  }));
-
-  const [beforeWorkbook, setBeforeWorkbook] = useState<BeforeItBreaksWorkbookData>(() =>
-    createSyntheticBeforeItBreaks()
-  );
-
-  useEffect(() => {
-    const root = document.documentElement;
-    root.classList.toggle('dark', theme === 'dark');
-  }, [theme]);
-
-  const analyses = useMemo(
-    () => ({
-      onboarding: analyzePS03Workbook(ps03Workbooks.onboarding),
-      incident: analyzePS03Workbook(ps03Workbooks.incident),
-      procure: analyzePS03Workbook(ps03Workbooks.procure),
-    }),
-    [ps03Workbooks]
-  );
-
-  const toggleTheme = () => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
-
-  const handleUpdatePs03 = (
-    dept: Exclude<DepartmentKey, 'before'>,
-    data: PS03WorkbookData
-  ) => {
-    setPs03Workbooks((prev) => ({ ...prev, [dept]: data }));
-  };
-
   return (
-    <MotionConfig reducedMotion="user">
-      {!role ? (
-        <LoginScreen
-          onSelectRole={(selected) => {
-            setRole(selected);
-            setShowSelfTest(false);
-          }}
-          theme={theme}
-          onToggleTheme={toggleTheme}
-        />
-      ) : (
-        <div className="min-h-screen flex flex-col">
-          <TopNav
-            role={role}
-            theme={theme}
-            showSelfTest={showSelfTest}
-            onToggleTheme={toggleTheme}
-            onToggleSelfTest={() => setShowSelfTest((s) => !s)}
-            onSignOut={() => {
-              setRole(null);
-              setShowSelfTest(false);
-            }}
+    <BrowserRouter>
+      <AuthProvider>
+        <ToastContainer />
+        <Routes>
+          <Route path="/" element={<RootRedirect />} />
+
+          <Route
+            path="/login"
+            element={
+              <PublicOnlyRoute>
+                <LoginPage />
+              </PublicOnlyRoute>
+            }
+          />
+          <Route
+            path="/signup"
+            element={
+              <PublicOnlyRoute>
+                <SignupLandingPage />
+              </PublicOnlyRoute>
+            }
+          />
+          <Route
+            path="/signup/create-organization"
+            element={
+              <PublicOnlyRoute>
+                <CreateOrganizationPage />
+              </PublicOnlyRoute>
+            }
+          />
+          <Route
+            path="/signup/join-organization"
+            element={
+              <PublicOnlyRoute>
+                <JoinOrganizationPage />
+              </PublicOnlyRoute>
+            }
+          />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+
+          <Route
+            path="/dashboard/employee"
+            element={
+              <ProtectedRoute allowedRoles={['employee']}>
+                <EmployeeDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/dashboard/hr"
+            element={
+              <ProtectedRoute allowedRoles={['hr_manager']}>
+                <HrDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/dashboard/it"
+            element={
+              <ProtectedRoute allowedRoles={['it_manager']}>
+                <ItDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/dashboard/admin"
+            element={
+              <ProtectedRoute allowedRoles={['org_admin']}>
+                <AdminDashboard />
+              </ProtectedRoute>
+            }
           />
 
-          <main className="flex-1">
-            {showSelfTest ? (
-              <SelfTestView />
-            ) : role === 'employee' ? (
-              <EmployeeView analyses={analyses} />
-            ) : (
-              <OrganisationView
-                analyses={analyses}
-                beforeWorkbook={beforeWorkbook}
-                onUpdatePs03Workbook={handleUpdatePs03}
-                onUpdateBeforeWorkbook={setBeforeWorkbook}
-              />
-            )}
-          </main>
-        </div>
-      )}
-    </MotionConfig>
+          <Route path="*" element={<RootRedirect />} />
+        </Routes>
+      </AuthProvider>
+    </BrowserRouter>
   );
 }
 

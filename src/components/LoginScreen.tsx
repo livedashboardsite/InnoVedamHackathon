@@ -24,10 +24,10 @@ export function LoginScreen({ onSelectRole, theme, onToggleTheme }: LoginScreenP
           prefersReduced
             ? undefined
             : {
-                x: [0, 32, -22, 0],
-                y: [0, -24, 18, 0],
-                scale: [1, 1.05, 0.98, 1],
-              }
+              x: [0, 32, -22, 0],
+              y: [0, -24, 18, 0],
+              scale: [1, 1.05, 0.98, 1],
+            }
         }
         transition={{ duration: 16, repeat: Infinity, ease: 'easeInOut' }}
       />

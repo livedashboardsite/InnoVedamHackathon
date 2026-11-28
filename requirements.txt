@@ -1,6 +1,12 @@
-# Core engine uses Python stdlib so it runs with zero setup.
-# Uncomment or install optional packages as you build out the API/UI:
-# fastapi>=0.110.0
-# uvicorn>=0.29.0
-# pandas>=2.2.0
-# pytest>=8.0.0
+fastapi>=0.110.0
+uvicorn[standard]>=0.29.0
+python-multipart>=0.0.9
+pymongo>=4.6.0
+bcrypt>=4.1.0
+PyJWT>=2.8.0
+python-dotenv>=1.0.1
+pydantic>=2.6.0
+email-validator>=2.1.0
+pytest>=8.0.0
+httpx>=0.27.0
+mongomock>=4.1.2

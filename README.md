@@ -68,10 +68,51 @@ Unwritten Process runs completely in the browser with zero backend and zero paid
 
 ---
 
+## Phase 1: Enterprise Authentication & Role-Based Dashboards
+
+InnoVedam – The Unwritten Process includes a FastAPI + MongoDB authentication and RBAC backend paired with the React + TypeScript + Vite + Tailwind CSS frontend.
+
+### 1. Environment Configuration
+```bash
+cp .env.example .env
+# Edit .env and set a strong random JWT_SECRET_KEY (e.g., `openssl rand -hex 32`)
+```
+
+### 2. Backend Setup (FastAPI + MongoDB)
+Ensure MongoDB is running locally on `mongodb://127.0.0.1:27017` with database `InnoVedamHackathon` (or set `MONGODB_URI` / `MONGODB_DB_NAME` in `.env`).
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+
+# Start the FastAPI server on port 8000
+PYTHONPATH=src uvicorn unwritten_process.api:app --reload --port 8000
+```
+
+Verify database health at `GET http://localhost:8000/api/health/db`.
+
+### 3. Frontend Setup (React + Vite + TypeScript)
+```bash
+npm install
+npm run dev
+```
+The Vite dev server proxies `/api/*` and `/health` requests to `http://localhost:8000`.
+
+### 4. Testing All Four Roles
+1. Visit `/signup/create-organization` to create an organization and sign in as **Organization Admin** (`/dashboard/admin`).
+2. Open **User Roles** in the Admin sidebar to generate invitation codes for **Employee**, **HR Manager**, and **IT Manager**.
+3. Use `/signup/join-organization` with each invitation code to register users for those roles; each redirects automatically to its protected dashboard (`/dashboard/employee`, `/dashboard/hr`, `/dashboard/it`).
+
+---
+
 ## Commands
 
 ```bash
-# Install dependencies
+# Backend unit & authentication/RBAC tests
+PYTHONPATH=src .venv/bin/pytest -v
+
+# Install frontend dependencies
 npm install
 
 # Run pure TypeScript engine unit tests (Vitest)

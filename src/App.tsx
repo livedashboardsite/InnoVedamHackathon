@@ -13,13 +13,34 @@ import {
   createSyntheticProcure,
 } from './data/syntheticDatasets';
 import { LoginScreen } from './components/LoginScreen';
+import { AuthScreen } from './components/AuthScreen';
+import { RoleSelectScreen } from './components/RoleSelectScreen';
+import type { AppRole } from './components/RoleSelectScreen';
 import { TopNav } from './components/TopNav';
 import { EmployeeView } from './components/EmployeeView';
 import { OrganisationView } from './components/OrganisationView';
 import { SelfTestView } from './components/SelfTestView';
 
+/*
+  App state machine:
+    'landing'       → SaaS marketing page (LoginScreen)
+    'auth'          → Sign In / Create Org / Join Org (AuthScreen)
+    'role-select'   → Choose role: Employee, HR, IT, Admin (RoleSelectScreen)
+    'dashboard'     → Main app (TopNav + EmployeeView / OrganisationView)
+*/
+type AppScreen = 'landing' | 'auth' | 'role-select' | 'dashboard';
+
+interface AuthUser {
+  name: string;
+  email: string;
+  orgName: string;
+  role?: string;
+}
+
 export function App() {
-  const [role, setRole] = useState<'employee' | 'organisation' | null>(null);
+  const [screen, setScreen] = useState<AppScreen>('landing');
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [dashRole, setDashRole] = useState<'employee' | 'organisation'>('employee');
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
   const [showSelfTest, setShowSelfTest] = useState(false);
 
@@ -58,35 +79,79 @@ export function App() {
     setPs03Workbooks((prev) => ({ ...prev, [dept]: data }));
   };
 
+  /* ── Landing page role selection → go to auth ── */
+  const handleLandingRole = (_role: 'employee' | 'organisation') => {
+    setScreen('auth');
+  };
+
+  /* ── Auth completed → go to role select ── */
+  const handleAuthenticated = (u: AuthUser) => {
+    setUser(u);
+    setScreen('role-select');
+  };
+
+  /* ── Role selected → go to dashboard ── */
+  const handleRoleSelected = (role: AppRole) => {
+    // Map 4 roles to 2 dashboard views
+    if (role === 'employee') {
+      setDashRole('employee');
+    } else {
+      // hr, it, admin → organisation view
+      setDashRole('organisation');
+    }
+    setShowSelfTest(false);
+    setScreen('dashboard');
+  };
+
+  /* ── Sign out → back to landing ── */
+  const handleSignOut = () => {
+    setUser(null);
+    setScreen('landing');
+    setShowSelfTest(false);
+  };
+
   return (
     <MotionConfig reducedMotion="user">
-      {!role ? (
+      {screen === 'landing' && (
         <LoginScreen
-          onSelectRole={(selected) => {
-            setRole(selected);
-            setShowSelfTest(false);
-          }}
+          onSelectRole={handleLandingRole}
           theme={theme}
           onToggleTheme={toggleTheme}
         />
-      ) : (
+      )}
+
+      {screen === 'auth' && (
+        <AuthScreen
+          onAuthenticated={handleAuthenticated}
+          theme={theme}
+          onToggleTheme={toggleTheme}
+        />
+      )}
+
+      {screen === 'role-select' && user && (
+        <RoleSelectScreen
+          userName={user.name}
+          orgName={user.orgName}
+          onSelectRole={handleRoleSelected}
+          onBack={() => setScreen('auth')}
+        />
+      )}
+
+      {screen === 'dashboard' && (
         <div className="min-h-screen flex flex-col">
           <TopNav
-            role={role}
+            role={dashRole}
             theme={theme}
             showSelfTest={showSelfTest}
             onToggleTheme={toggleTheme}
             onToggleSelfTest={() => setShowSelfTest((s) => !s)}
-            onSignOut={() => {
-              setRole(null);
-              setShowSelfTest(false);
-            }}
+            onSignOut={handleSignOut}
           />
 
           <main className="flex-1">
             {showSelfTest ? (
               <SelfTestView />
-            ) : role === 'employee' ? (
+            ) : dashRole === 'employee' ? (
               <EmployeeView analyses={analyses} />
             ) : (
               <OrganisationView

@@ -150,7 +150,7 @@ export function LoginScreen({ onSelectRole, theme, onToggleTheme }: LoginScreenP
                   whileTap={prefersReduced ? undefined : { scale: 0.98 }}
                   className="cobalt-pill-btn inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold cursor-pointer"
                 >
-                  <span>Organisation Console</span>
+                  <span>Get Started</span>
                   <ArrowRight className="h-4 w-4" />
                 </motion.button>
                 <motion.button
@@ -165,7 +165,7 @@ export function LoginScreen({ onSelectRole, theme, onToggleTheme }: LoginScreenP
                     color: 'var(--text-primary)',
                   }}
                 >
-                  <span>Employee Tracker</span>
+                  <span>Sign In</span>
                 </motion.button>
               </div>
             </motion.div>

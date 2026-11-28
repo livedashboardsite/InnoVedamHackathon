@@ -1,0 +1,17 @@
+{
+  "nodes": [
+    { "id": "Intake", "label": "Intake", "sop": true },
+    { "id": "Build", "label": "Build", "sop": true },
+    { "id": "Approval loop", "label": "Approval loop", "sop": false },
+    { "id": "QA", "label": "QA", "sop": true },
+    { "id": "Release", "label": "Release", "sop": true }
+  ],
+  "edges": [
+    { "id": "e1", "source": "Intake", "target": "Build", "frequency": 125, "avg_wait_minutes": 22, "status": "conforms" },
+    { "id": "e2", "source": "Build", "target": "Approval loop", "frequency": 18, "avg_wait_minutes": 12, "status": "unauthorized" },
+    { "id": "e3", "source": "Approval loop", "target": "Build", "frequency": 18, "avg_wait_minutes": 48, "status": "unauthorized" },
+    { "id": "e4", "source": "Build", "target": "QA", "frequency": 107, "avg_wait_minutes": 96, "status": "conforms" },
+    { "id": "e5", "source": "Build", "target": "Release", "frequency": 9, "avg_wait_minutes": 8, "status": "authorized_alt" },
+    { "id": "e6", "source": "QA", "target": "Release", "frequency": 95, "avg_wait_minutes": 14, "status": "conforms" }
+  ]
+}

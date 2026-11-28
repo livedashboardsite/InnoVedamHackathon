@@ -1,0 +1,8 @@
+[
+  { "id": "C-001", "variant": "Standard", "status": "complete", "elapsed_minutes": 180, "longest_wait_minutes": 96, "deviations": [] },
+  { "id": "C-002", "variant": "Repeat approval", "status": "complete", "elapsed_minutes": 260, "longest_wait_minutes": 110, "deviations": ["repeat_approval"] },
+  { "id": "C-003", "variant": "Missing QA", "status": "complete", "elapsed_minutes": 140, "longest_wait_minutes": 60, "deviations": ["missing_control"] },
+  { "id": "C-004", "variant": "Incomplete", "status": "in_progress", "elapsed_minutes": 88, "longest_wait_minutes": 40, "deviations": [] },
+  { "id": "C-005", "variant": "Standard", "status": "complete", "elapsed_minutes": 195, "longest_wait_minutes": 45, "deviations": [] },
+  { "id": "C-006", "variant": "Approved fast path", "status": "complete", "elapsed_minutes": 120, "longest_wait_minutes": 15, "deviations": [] }
+]

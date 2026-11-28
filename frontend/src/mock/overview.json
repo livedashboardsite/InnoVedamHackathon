@@ -1,0 +1,19 @@
+{
+  "case_count": 125,
+  "variant_count": 7,
+  "happy_path_percent": 58.4,
+  "avg_elapsed_minutes": 214,
+  "variant_distribution": [
+    { "variant": "Standard", "cases": 73 },
+    { "variant": "Repeat approval", "cases": 18 },
+    { "variant": "Missing QA", "cases": 12 },
+    { "variant": "Approved fast path", "cases": 9 },
+    { "variant": "Rework", "cases": 6 },
+    { "variant": "Incomplete", "cases": 5 },
+    { "variant": "Combined", "cases": 2 }
+  ],
+  "top_bottlenecks": [
+    { "id": "b1", "from": "Build", "to": "QA", "avg_wait_minutes": 96, "affected_cases": 41, "total_hours_lost": 65.6 },
+    { "id": "b2", "from": "Approval loop", "to": "Build", "avg_wait_minutes": 48, "affected_cases": 18, "total_hours_lost": 14.4 }
+  ]
+}

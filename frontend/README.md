@@ -1,14 +1,16 @@
-# Frontend — Scroll-Animated Scrollytelling Site
+# React + Vite
 
-A lightweight, zero-build scroll-animated web interface for **PS-03: The Unwritten Process**.
+This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
-## Features
-- **Scroll Progress & Reveal Animations**: Top progress bar, `IntersectionObserver` scroll reveals, and animated counters.
-- **Sticky Scrollytelling Workflow Canvas**: Interactive SVG diagram and traveling execution pulse that morphs across 6 narrative chapters (Standard SOP → Shuffled Log Sorting → Repeat Approval Loops → Missing QA Controls → Approved Fast Path → Evidence vs. Assumptions).
-- **Domain & Case Explorer**: Switch between the 4 domains (`Client Delivery`, `Procure-to-Pay`, `IT Incident`, `Employee Onboarding`) and inspect reconstructed paths, elapsed times, and longest waits.
+Currently, two official plugins are available:
 
-## Preview Locally
-```bash
-python3 -m http.server 8080 -d frontend
-```
-Then open `http://localhost:8080` in your browser.
+- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
+- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+
+## React Compiler
+
+The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+
+## Expanding the ESLint configuration
+
+If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.

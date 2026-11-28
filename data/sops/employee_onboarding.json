@@ -1,0 +1,23 @@
+{
+  "domain": "employee_onboarding",
+  "standard_path": [
+    "Offer Accepted",
+    "Background Check",
+    "IT Provisioning",
+    "Security Training",
+    "Manager Orientation",
+    "Day One Complete"
+  ],
+  "authorized_alternatives": [],
+  "mandatory_controls": [
+    "Background Check",
+    "Security Training"
+  ],
+  "approval_activities": [
+    "HR Approval"
+  ],
+  "terminal_activities": [
+    "Day One Complete"
+  ],
+  "queue_delay_threshold_minutes": 240
+}

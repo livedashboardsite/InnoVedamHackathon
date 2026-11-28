@@ -1,0 +1,33 @@
+{
+  "domain": "client_delivery",
+  "standard_path": [
+    "Intake",
+    "Scoping",
+    "Design",
+    "Build",
+    "Approval",
+    "QA",
+    "UAT",
+    "Release"
+  ],
+  "authorized_alternatives": [
+    [
+      "Intake",
+      "Scoping",
+      "Build",
+      "QA",
+      "Release"
+    ]
+  ],
+  "mandatory_controls": [
+    "Approval",
+    "QA"
+  ],
+  "approval_activities": [
+    "Approval"
+  ],
+  "terminal_activities": [
+    "Release"
+  ],
+  "queue_delay_threshold_minutes": 120
+}

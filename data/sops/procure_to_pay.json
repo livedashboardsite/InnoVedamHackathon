@@ -1,0 +1,31 @@
+{
+  "domain": "procure_to_pay",
+  "standard_path": [
+    "Requisition",
+    "Budget Approval",
+    "PO Issue",
+    "Goods Receipt",
+    "Invoice Match",
+    "Payment"
+  ],
+  "authorized_alternatives": [
+    [
+      "Requisition",
+      "PO Issue",
+      "Goods Receipt",
+      "Invoice Match",
+      "Payment"
+    ]
+  ],
+  "mandatory_controls": [
+    "Budget Approval",
+    "Invoice Match"
+  ],
+  "approval_activities": [
+    "Budget Approval"
+  ],
+  "terminal_activities": [
+    "Payment"
+  ],
+  "queue_delay_threshold_minutes": 180
+}

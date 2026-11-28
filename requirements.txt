@@ -1,0 +1,6 @@
+# Core engine uses Python stdlib so it runs with zero setup.
+# Uncomment or install optional packages as you build out the API/UI:
+# fastapi>=0.110.0
+# uvicorn>=0.29.0
+# pandas>=2.2.0
+# pytest>=8.0.0

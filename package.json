@@ -1,0 +1,46 @@
+{
+  "name": "inovovedamhackthon",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "> **INNOVEDAM 2026 — The Intelligent Enterprise**   > Operational intelligence system to discover, understand, evaluate, and improve actual operational processes from digital activity logs.",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs",
+    "test": "tests"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/livedashboardsite/InovoVedamHackthon.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/livedashboardsite/InovoVedamHackthon/issues"
+  },
+  "homepage": "https://github.com/livedashboardsite/InovoVedamHackthon#readme",
+  "dependencies": {
+    "framer-motion": "^14.14.0",
+    "lucide-react": "^1.82.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,65 +1,85 @@
-# The Unwritten Process (PS-03)
+# Unwritten Process — Operational & Dependency Intelligence SaaS
 
-> **INNOVEDAM 2026 — The Intelligent Enterprise**  
-> Operational intelligence system to discover, understand, evaluate, and improve actual operational processes from digital activity logs.
+> **100% Client-Side Process Intelligence Platform**  
+> React + TypeScript + Tailwind CSS + Framer Motion + SheetJS (`xlsx`) + Vitest
 
-## Problem Overview
+Unwritten Process runs completely in the browser with zero backend and zero paid APIs. Upload `.xlsx` operational workbooks (or explore the preloaded synthetic datasets) across **Employee Onboarding**, **IT Incident**, **Procure to Pay**, and **Before It Breaks**.
 
-Documented Standard Operating Procedures (SOPs) often diverge from actual execution. This project reconstructs real workflows from shuffled lifecycle event logs, compares them against intended and authorized alternative SOPs, detects bottlenecks and deviations, and produces evidence-backed improvement recommendations.
+---
 
-### Benchmark Mapping (PS-03 / 10 Marks)
-| Criterion | Marks | Module |
-|---|---|---|
-| Workflow reconstruction | 3 | `src/unwritten_process/ingestion.py`, `reconstructor.py` |
-| Deviation & bottleneck detection | 2 | `src/unwritten_process/conformance.py`, `reconstructor.py` |
-| Evidence-based optimization | 2 | `src/unwritten_process/optimizer.py` |
-| Unseen data adaptability | 2 | `src/unwritten_process/pipeline.py` |
-| Explainability & reliability | 1 | Evidence citations (`case_ids`, `event_count`, `assumptions`) across all outputs |
+## Key Capabilities
 
-## Project Structure
+### 1. Demo Role Switch (`LoginScreen` + `TopNav`)
+- Animated login experience with **Employee** and **Organisation** cards.
+- Explicit demo note: *"Demo role switch, not real authentication."*
+- Light & Dark themes powered by CSS variables (`src/index.css`) and full `prefers-reduced-motion` support (`<MotionConfig reducedMotion="user">`).
 
-```text
-InovoVedamHackthon/
-├── data/
-│   ├── sops/                  # Standard & authorized alternative SOP definitions per domain
-│   └── sample/                # Shuffled sample event logs for local testing
-├── docs/
-│   └── ARCHITECTURE.md        # System design, data contracts, and team split
-├── frontend/                  # UI dashboard starter (ready for React/Vite/Next.js)
-├── src/
-│   └── unwritten_process/
-│       ├── __init__.py
-│       ├── models.py          # Core dataclasses for events, cases, deviations, metrics
-│       ├── ingestion.py       # Shuffled log loader & case-grouping / sorting
-│       ├── reconstructor.py   # Path reconstruction, DFG, wait vs processing time
-│       ├── conformance.py     # SOP comparison & deviation taxonomy classifier
-│       ├── optimizer.py       # Evidence-based recommendations & quantified impact
-│       ├── pipeline.py        # End-to-end analysis & unseen-case evaluator
-│       ├── cli.py             # CLI entry point
-│       └── api.py             # REST API starter (FastAPI-compatible / stdlib fallback)
-├── tests/
-│   └── test_pipeline.py       # Unit tests for reconstruction, conformance, and unseen eval
-├── .gitignore
-├── pyproject.toml
-└── requirements.txt
-```
+### 2. Employee View (`src/components/EmployeeView.tsx`)
+- Pick any department and case to view an animated vertical execution stepper:
+  - Done stages (with wait time, work time, actor, and department)
+  - Active step (pulsing indicator)
+  - Pending SOP stages (with expected team inferred dynamically from observed logs)
+  - `"Next up: <step> with the <department> team"`
+  - Longest wait bottleneck, total time vs. Standard SOP average, and classification badge(s)
 
-## Quickstart
+### 3. Organisation View (`src/components/OrganisationView.tsx`)
+- Tabs for **Employee Onboarding**, **IT Incident**, **Procure to Pay**, and **Before It Breaks**.
+- **Per-tab Upload** or **Multi-file Auto-Detect Upload** (detects `onboard`, `incident`, `procure`, `before` from filenames).
+- **Download Sample `.xlsx`** button to generate real Excel files for testing, plus **CSV Export** of findings.
+- **Conformance & Verdicts**: 5% threshold (`Harmful`, `Beneficial`, `Needs review`) + rule-based `Harmful` for `Missing control` and `Unauthorized route`, with explicit **Observed** vs **Assumption** badges.
+- **Directly-Follows Process Map**: SOP-allowed transitions in blue, non-SOP transitions/loops in red, line width proportional to frequency, labels showing case count.
+- **Bottlenecks & What-If Simulator**: Activity, department, and actor wait breakdowns plus an interactive wait-reduction simulator displaying the exact formula and underlying assumption.
 
-### 1. Run the CLI on the sample dataset
+### 4. Before It Breaks (`src/components/BeforeItBreaksView.tsx`)
+- Select planned changes from `Changes` or simulate custom component + change-type scenarios (`Unavailable`, `API incompatible`, `Data incompatible`, `Event incompatible`, `Auth incompatible`).
+- Animated directed dependency graph lighting up impacted components by `High`, `Degraded`, and `Uncertain`, with explaining paths, telemetry evidence, and prioritized mitigation/test actions.
+
+### 5. Self-Test Page (`src/components/SelfTestView.tsx`)
+- Live in-browser verification suite checking Policies P1–P5 and Rules R1–R5 against built-in practice cases.
+
+---
+
+## Pure TypeScript Engine Architecture (`/src/engine`)
+
+- `src/engine/types.ts`: Typed schemas for PS-03 workbooks, reconstructed traces, verdicts, bottlenecks, DFG edges, and Before It Breaks graphs.
+- `src/engine/workbookParser.ts`: Browser SheetJS parser supporting `.xlsx` uploads, Excel serial dates, ISO strings, blank/malformed row handling, missing-sheet error reporting, and CSV export.
+- `src/engine/ps03Engine.ts`:
+  - **P1**: Pairs `Start` and `Complete` by `case_id` + `step_instance`, sorted chronologically from shuffled `Event_Log` rows.
+  - **P2**: Waiting time = `Start - prior Complete` (`Cases.opened_at` for first step), in minutes.
+  - **P3**: Alternative SOP routes are valid only when `route_authorization = "Approved"`.
+  - **P4**: Incomplete cases (`status !== "Completed"` or missing `Complete`) are tagged `Incomplete` and excluded from completed violation verdicts.
+  - **P5**: Repeated approvals and rework are flagged for investigation; not all deviations are violations.
+  - Dynamic SOP parsing: reads all routes from the `SOP` sheet without hardcoding step names.
+- `src/engine/beforeItBreaksEngine.ts`:
+  - **R1**: Impact propagates provider &rarr; consumer.
+  - **R2**: `"Unavailable"` hits all hop-1 contracts; `"<X> incompatible"` hits only hop-1 edges matching `contract_type = X`.
+  - **R3**: Downstream hops (hop &ge; 2) expose all contract types.
+  - **R4**: `Hard + Confirmed/Observed = High`, `Unknown/Inferred = Uncertain`, `Soft + Confirmed/Observed = Degraded`.
+  - **R5**: Widest-path propagation (`min` along a path, `max` across paths, root = `High`, cycles terminate safely).
+
+---
+
+## Explicit Modeling Assumptions
+
+1. **Correlation vs. Causation**: Cycle-time deltas against the Standard SOP baseline reflect observed correlation only; they do not establish single-cause attribution.
+2. **What-If Independence**: Simulating `X%` wait reduction at an activity assumes reduced queue delay does not shift bottlenecks downstream or alter rework likelihood.
+3. **Inferred/Unknown Dependencies**: In *Before It Breaks*, edges marked `Inferred` or `Unknown` are classified `Uncertain` until verified via staging telemetry or contract tests.
+4. **Synthetic Data**: All preloaded datasets and downloadable `.xlsx` templates are synthetic.
+
+---
+
+## Commands
+
 ```bash
-PYTHONPATH=src python3 -m unwritten_process.cli \
-  --events data/sample/client_delivery_sample.csv \
-  --sop data/sops/client_delivery.json
-```
+# Install dependencies
+npm install
 
-### 2. Run tests
-```bash
-PYTHONPATH=src python3 -m unittest discover -s tests -v
-```
+# Run pure TypeScript engine unit tests (Vitest)
+npm test
 
-### 3. Supported Domains
-- `client_delivery`
-- `procure_to_pay`
-- `it_incident_management`
-- `employee_onboarding`
+# Start local development server
+npm run dev
+
+# Type-check and build production bundle
+npm run build
+```

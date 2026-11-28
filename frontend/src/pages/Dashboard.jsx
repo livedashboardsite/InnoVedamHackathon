@@ -1,21 +1,58 @@
 import { useEffect, useState } from "react";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
+import { AlertTriangle } from "lucide-react";
 import { api } from "../api/client";
 
-export default function Dashboard() {
+export default function Dashboard({ domain }) {
   const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
-    api.overview().then(setData);
-  }, []);
+    setLoading(true);
+    setError(null);
+    setData(null);
 
-  if (!data) return <div className="p-10 text-slate-500">Loading dashboard data...</div>;
+    api.overview(domain)
+      .then((res) => {
+        setData(res);
+        setLoading(false);
+      })
+      .catch((err) => {
+        setError("Failed to connect to backend. Ensure the API is running.");
+        setLoading(false);
+      });
+  }, [domain]);
+
+  if (loading) {
+    return (
+      <div className="flex flex-col items-center justify-center h-[60vh] text-slate-500">
+        <div className="w-10 h-10 border-4 border-teal-500 border-t-transparent rounded-full animate-spin mb-4"></div>
+        <p>Fetching real-time process metrics...</p>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="bg-red-50 border border-red-200 rounded-xl p-8 max-w-2xl mx-auto mt-10 text-center">
+        <AlertTriangle size={48} className="mx-auto text-red-500 mb-4" />
+        <h2 className="text-xl font-bold text-red-800 mb-2">Connection Error</h2>
+        <p className="text-red-600">{error}</p>
+        <button 
+          onClick={() => window.location.reload()} 
+          className="mt-6 bg-red-600 text-white px-6 py-2 rounded-lg font-medium hover:bg-red-700"
+        >
+          Retry Connection
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6 max-w-6xl mx-auto">
-      <h1 className="text-2xl font-bold text-slate-800">Dashboard Overview</h1>
+      <h1 className="text-2xl font-bold text-slate-800 capitalize">Dashboard Overview: {domain.replace(/_/g, " ")}</h1>
 
-      {/* KPI Cards */}
       <div className="grid grid-cols-4 gap-4">
         <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
           <div className="text-sm text-slate-500">Cases analyzed</div>
@@ -36,11 +73,10 @@ export default function Dashboard() {
       </div>
 
       <div className="grid grid-cols-2 gap-6">
-        {/* Chart */}
         <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
           <h2 className="font-semibold text-slate-800 mb-3">Variant Distribution</h2>
           <ResponsiveContainer width="100%" height={260}>
-            <BarChart data={data.variant_distribution}>
+            <BarChart data={data.variant_distribution || []}>
               <XAxis dataKey="variant" tick={{ fontSize: 11 }} interval={0} angle={-15} textAnchor="end" height={60} />
               <YAxis />
               <Tooltip />
@@ -49,11 +85,10 @@ export default function Dashboard() {
           </ResponsiveContainer>
         </div>
 
-        {/* Bottlenecks List */}
         <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
-          <h2 className="font-semibold text-slate-800 mb-3">Top Bottlenecks (By Time Lost)</h2>
+          <h2 className="font-semibold text-slate-800 mb-3">Top Bottlenecks</h2>
           <ul className="space-y-3">
-            {data.top_bottlenecks.map((b) => (
+            {(data.top_bottlenecks || []).map((b) => (
               <li key={b.id} className="flex justify-between items-center border-b pb-2 last:border-0">
                 <div>
                   <div className="font-medium text-sm text-slate-800">{b.from} → {b.to}</div>

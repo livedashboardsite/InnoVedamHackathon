@@ -1,4 +1,4 @@
-const USE_MOCK = true; // SWITCHED TO REAL BACKEND
+const USE_MOCK = false; // SWITCHED TO REAL BACKEND
 const BASE = "http://localhost:8000";
 
 export const api = {

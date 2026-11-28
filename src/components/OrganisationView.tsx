@@ -28,15 +28,21 @@ import {
 } from './uiBits';
 import { ProcessMapSvg } from './ProcessMapSvg';
 import { BeforeItBreaksView } from './BeforeItBreaksView';
+import { OrgOverviewDashboard } from './OrgOverviewDashboard';
+
+export type OrgSectionKey = 'overview' | DepartmentKey;
 
 interface OrganisationViewProps {
+  activeSection: OrgSectionKey;
+  onChangeSection: (section: OrgSectionKey) => void;
   analyses: Record<Exclude<DepartmentKey, 'before'>, PS03AnalysisResult>;
   beforeWorkbook: BeforeItBreaksWorkbookData;
   onUpdatePs03Workbook: (dept: Exclude<DepartmentKey, 'before'>, data: PS03WorkbookData) => void;
   onUpdateBeforeWorkbook: (data: BeforeItBreaksWorkbookData) => void;
 }
 
-const TABS: Array<{ key: DepartmentKey; label: string }> = [
+const TABS: Array<{ key: OrgSectionKey; label: string }> = [
+  { key: 'overview', label: 'Overview' },
   { key: 'onboarding', label: 'Employee Onboarding' },
   { key: 'incident', label: 'IT Incident' },
   { key: 'procure', label: 'Procure to Pay' },
@@ -44,13 +50,15 @@ const TABS: Array<{ key: DepartmentKey; label: string }> = [
 ];
 
 export function OrganisationView({
+  activeSection,
+  onChangeSection,
   analyses,
   beforeWorkbook,
   onUpdatePs03Workbook,
   onUpdateBeforeWorkbook,
 }: OrganisationViewProps) {
   const prefersReduced = useReducedMotion();
-  const [activeTab, setActiveTab] = useState<DepartmentKey>('onboarding');
+  const activeTab = activeSection;
   const [uploadStatus, setUploadStatus] = useState<{ type: 'ok' | 'err'; msg: string } | null>(null);
   const [whatIfActivity, setWhatIfActivity] = useState<string>('');
   const [whatIfReductionPct, setWhatIfReductionPct] = useState<number>(40);
@@ -58,7 +66,7 @@ export function OrganisationView({
   const singleInputRef = useRef<HTMLInputElement>(null);
   const multiInputRef = useRef<HTMLInputElement>(null);
 
-  const currentAnalysis = activeTab !== 'before' ? analyses[activeTab] : null;
+  const currentAnalysis = activeTab !== 'before' && activeTab !== 'overview' ? analyses[activeTab] : null;
 
   const selectedWhatIfActivity = useMemo(() => {
     if (!currentAnalysis) return '';
@@ -92,11 +100,11 @@ export function OrganisationView({
 
       if (parsed.kind === 'before') {
         onUpdateBeforeWorkbook(parsed.data);
-        setActiveTab('before');
+        onChangeSection('before');
         messages.push(`Loaded "${file.name}" into Before It Breaks (${parsed.data.components.length} components).`);
       } else {
         onUpdatePs03Workbook(parsed.data.departmentKey, parsed.data);
-        setActiveTab(parsed.data.departmentKey);
+        onChangeSection(parsed.data.departmentKey);
         messages.push(`Loaded "${file.name}" into ${parsed.data.departmentKey} (${parsed.data.cases.length} cases).`);
       }
     }
@@ -168,7 +176,7 @@ export function OrganisationView({
 
           <button
             type="button"
-            onClick={() => downloadSampleXlsx(activeTab)}
+            onClick={() => downloadSampleXlsx(activeTab === 'overview' ? 'onboarding' : activeTab)}
             className="inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-medium cursor-pointer"
             style={{
               background: 'var(--bg-surface)',
@@ -196,7 +204,7 @@ export function OrganisationView({
                 type="button"
                 role="tab"
                 aria-selected={isActive}
-                onClick={() => setActiveTab(tab.key)}
+                onClick={() => onChangeSection(tab.key)}
                 className="relative rounded-xl px-4 py-2 text-sm font-medium transition cursor-pointer"
                 style={{
                   color: isActive ? '#ffffff' : 'var(--text-secondary)',
@@ -232,7 +240,7 @@ export function OrganisationView({
             accept=".xlsx,.xls"
             className="hidden"
             onChange={(e) => {
-              void processFiles(e.target.files, activeTab);
+              void processFiles(e.target.files, activeTab === 'overview' ? undefined : activeTab);
               e.target.value = '';
             }}
           />
@@ -303,7 +311,14 @@ export function OrganisationView({
           transition={{ duration: 0.22 }}
           className="space-y-6"
         >
-          {activeTab === 'before' ? (
+          {activeTab === 'overview' ? (
+            <OrgOverviewDashboard
+              analyses={analyses}
+              beforeWorkbook={beforeWorkbook}
+              onSelectDepartment={(d) => onChangeSection(d)}
+              onMultiFileClick={() => multiInputRef.current?.click()}
+            />
+          ) : activeTab === 'before' ? (
             <BeforeItBreaksView workbook={beforeWorkbook} />
           ) : (
             currentAnalysis && (

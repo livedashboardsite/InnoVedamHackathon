@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { BrowserRouter, Routes, Route, NavLink, useLocation } from "react-router-dom";
+// ADDED Link TO IMPORTS
+import { BrowserRouter, Routes, Route, NavLink, useLocation, Link } from "react-router-dom";
 import { 
   LayoutDashboard, Network, FolderSearch, Lightbulb, FlaskConical, Database, 
-  Bell, UserCircle2, Activity, Settings, LogOut, CheckCircle2, X, Save
+  Bell, UserCircle2, Activity, Settings, LogOut, CheckCircle2, X, Save, AlertTriangle, ArrowRight
 } from "lucide-react";
 
 import Dashboard from "./pages/Dashboard";
@@ -12,6 +13,27 @@ import ProcessMap from "./pages/ProcessMap";
 import Insights from "./pages/Insights";
 import UnseenTest from "./pages/UnseenTest";
 import Login from "./pages/Login";
+
+const NOTIFICATIONS_DATA = [
+  {
+    id: 1,
+    type: "Critical",
+    title: "Unauthorized loop detected",
+    desc: "Approval loop found in 18% of Client Delivery cases.",
+    time: "2 mins ago",
+    fullDetails: "Our system identified a systemic deviation. 18 out of 125 cases re-entered the 'Build' phase after an unauthorized 'Approval Loop'. This adds an average of 48 minutes per affected case. Recommend immediate review of SOP compliance.",
+    caseId: "C-002"
+  },
+  {
+    id: 2,
+    type: "Warning",
+    title: "Queue delay increased",
+    desc: "Build → QA wait time went up by 12%.",
+    time: "15 mins ago",
+    fullDetails: "The average waiting time between the 'Build' and 'QA' steps has increased from 85 minutes to 96 minutes over the last 24 hours. This is currently the top bottleneck in the process. We recommend investigating QA resource allocation.",
+    caseId: "C-005"
+  }
+];
 
 function AnimatedRoutes({ domain }) {
   const location = useLocation();
@@ -32,16 +54,15 @@ function AnimatedRoutes({ domain }) {
 export default function App() {
   const [domain, setDomain] = useState("client_delivery");
   
-  // Authentication State
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [user, setUser] = useState({ name: "Admin User", email: "admin@hackathon.local" });
 
-  // UI States
   const [showNotifications, setShowNotifications] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
   const [showSettingsModal, setShowSettingsModal] = useState(false);
+  
+  const [selectedNotification, setSelectedNotification] = useState(null);
 
-  // Form States
   const [tempName, setTempName] = useState(user.name);
   const [tempEmail, setTempEmail] = useState(user.email);
 
@@ -67,7 +88,6 @@ export default function App() {
     setShowProfile(false);
   };
 
-  // --- RENDER LOGIN SCREEN IF NOT AUTHENTICATED ---
   if (!isAuthenticated) {
     return (
       <Login 
@@ -79,7 +99,6 @@ export default function App() {
     );
   }
 
-  // --- RENDER MAIN APP IF AUTHENTICATED ---
   return (
     <BrowserRouter>
       <div className="flex min-h-screen bg-slate-50 text-slate-800 relative">
@@ -166,14 +185,24 @@ export default function App() {
                       Notifications <span className="bg-red-100 text-red-600 text-xs px-2 py-0.5 rounded-full">2 New</span>
                     </div>
                     <div className="divide-y divide-slate-100">
-                      <div className="p-4 hover:bg-slate-50 transition cursor-pointer">
-                        <p className="text-sm font-bold text-slate-800 flex items-center gap-2"><CheckCircle2 size={14} className="text-emerald-500"/> Unauthorized loop detected</p>
-                        <p className="text-xs text-slate-500 mt-1">Approval loop found in 18% of Client Delivery cases.</p>
-                      </div>
-                      <div className="p-4 hover:bg-slate-50 transition cursor-pointer">
-                        <p className="text-sm font-bold text-slate-800 flex items-center gap-2"><CheckCircle2 size={14} className="text-amber-500"/> Queue delay increased</p>
-                        <p className="text-xs text-slate-500 mt-1">Build → QA wait time went up by 12%.</p>
-                      </div>
+                      {NOTIFICATIONS_DATA.map((notif) => (
+                        <div 
+                          key={notif.id}
+                          onClick={() => {
+                            setSelectedNotification(notif);
+                            setShowNotifications(false);
+                          }}
+                          className="p-4 hover:bg-slate-50 transition cursor-pointer group"
+                        >
+                          <div className="flex items-center justify-between mb-1">
+                            <p className={`text-sm font-bold flex items-center gap-2 ${notif.type === 'Critical' ? 'text-red-600' : 'text-amber-600'}`}>
+                              <AlertTriangle size={14} /> {notif.title}
+                            </p>
+                            <span className="text-[10px] text-slate-400">{notif.time}</span>
+                          </div>
+                          <p className="text-xs text-slate-500 group-hover:text-slate-700">{notif.desc}</p>
+                        </div>
+                      ))}
                     </div>
                   </div>
                 )}
@@ -195,17 +224,10 @@ export default function App() {
                       <p className="text-xs text-slate-500">{user.email}</p>
                     </div>
                     <div className="p-2">
-                      <button 
-                        onClick={handleOpenSettings}
-                        className="w-full flex items-center gap-3 px-3 py-2 text-sm text-slate-700 hover:bg-slate-100 rounded-lg transition text-left"
-                      >
+                      <button onClick={handleOpenSettings} className="w-full flex items-center gap-3 px-3 py-2 text-sm text-slate-700 hover:bg-slate-100 rounded-lg transition text-left">
                         <Settings size={16} /> Account Settings
                       </button>
-                      
-                      <button 
-                        onClick={handleLogout}
-                        className="w-full flex items-center gap-3 px-3 py-2 text-sm text-red-600 hover:bg-red-50 rounded-lg transition text-left mt-1"
-                      >
+                      <button onClick={handleLogout} className="w-full flex items-center gap-3 px-3 py-2 text-sm text-red-600 hover:bg-red-50 rounded-lg transition text-left mt-1">
                         <LogOut size={16} /> Log Out
                       </button>
                     </div>
@@ -237,21 +259,11 @@ export default function App() {
               <div className="p-6 space-y-4">
                 <div>
                   <label className="block text-sm font-medium text-slate-700 mb-1">Display Name</label>
-                  <input 
-                    type="text" 
-                    value={tempName} 
-                    onChange={(e) => setTempName(e.target.value)}
-                    className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-teal-500" 
-                  />
+                  <input type="text" value={tempName} onChange={(e) => setTempName(e.target.value)} className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-teal-500" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-slate-700 mb-1">Email Address</label>
-                  <input 
-                    type="email" 
-                    value={tempEmail} 
-                    onChange={(e) => setTempEmail(e.target.value)}
-                    className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-teal-500" 
-                  />
+                  <input type="email" value={tempEmail} onChange={(e) => setTempEmail(e.target.value)} className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-teal-500" />
                 </div>
                 <div className="flex items-center gap-2 pt-2">
                   <input type="checkbox" defaultChecked id="alerts" className="accent-teal-600 w-4 h-4 cursor-pointer" />
@@ -260,15 +272,55 @@ export default function App() {
               </div>
 
               <div className="p-6 border-t border-slate-200 bg-slate-50 flex justify-end gap-3">
-                <button onClick={() => setShowSettingsModal(false)} className="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-200 rounded-lg transition">
-                  Cancel
-                </button>
-                <button 
-                  onClick={handleSaveSettings} 
-                  className="px-4 py-2 text-sm font-medium text-white bg-teal-600 hover:bg-teal-700 rounded-lg transition flex items-center gap-2 shadow-md shadow-teal-600/20"
-                >
+                <button onClick={() => setShowSettingsModal(false)} className="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-200 rounded-lg transition">Cancel</button>
+                <button onClick={handleSaveSettings} className="px-4 py-2 text-sm font-medium text-white bg-teal-600 hover:bg-teal-700 rounded-lg transition flex items-center gap-2 shadow-md shadow-teal-600/20">
                   <Save size={16} /> Save Changes
                 </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {selectedNotification && (
+          <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 backdrop-blur-sm animate-fade-in">
+            <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden animate-fade-in-up">
+              <div className={`p-6 border-b border-slate-200 flex justify-between items-start ${selectedNotification.type === 'Critical' ? 'bg-red-50' : 'bg-amber-50'}`}>
+                <div>
+                  <h2 className={`text-xl font-bold flex items-center gap-2 ${selectedNotification.type === 'Critical' ? 'text-red-700' : 'text-amber-700'}`}>
+                    <AlertTriangle size={24} /> {selectedNotification.title}
+                  </h2>
+                  <p className="text-sm text-slate-500 mt-1">{selectedNotification.time}</p>
+                </div>
+                <button onClick={() => setSelectedNotification(null)} className="text-slate-400 hover:text-slate-700 transition">
+                  <X size={24} />
+                </button>
+              </div>
+              
+              <div className="p-6">
+                <p className="text-slate-700 leading-relaxed text-sm">
+                  {selectedNotification.fullDetails}
+                </p>
+                
+                <div className="mt-6 bg-slate-50 border border-slate-200 p-4 rounded-lg flex items-center justify-between">
+                  <div className="text-sm font-medium text-slate-600">
+                    Affected Example Case: <span className="font-bold text-slate-800 font-mono">{selectedNotification.caseId}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="p-6 border-t border-slate-200 bg-slate-50 flex justify-end gap-3">
+                <button onClick={() => setSelectedNotification(null)} className="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-200 rounded-lg transition">
+                  Dismiss
+                </button>
+                
+                {/* CHANGED: Replaced button with a React Router Link to navigate to the case */}
+                <Link 
+                  to={`/cases/${selectedNotification.caseId}`}
+                  onClick={() => setSelectedNotification(null)} 
+                  className="px-4 py-2 text-sm font-medium text-white bg-slate-800 hover:bg-slate-900 rounded-lg transition flex items-center gap-2"
+                >
+                  Investigate Case <ArrowRight size={16} />
+                </Link>
               </div>
             </div>
           </div>

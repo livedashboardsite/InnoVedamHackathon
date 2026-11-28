@@ -17,7 +17,14 @@
   --accent-soft: #f5f3ff;
   --accent-border: #ddd6fe;
 
-  /* Preserved tokens for existing Process Intelligence components */
+  /* Cobalt & Sapphire Palette Tokens (Process Intelligence) */
+  --sapphire-deep: #03195b;
+  --cobalt-royal: #0b2cb1;
+  --cobalt-electric: #1951fc;
+  --azure-bright: #3781fc;
+  --ice-glow: #cbe7fd;
+
+  /* Preserved tokens for Process Intelligence components */
   --teal-primary: #6d28d9;
   --teal-soft: rgba(109, 40, 217, 0.1);
   --teal-glow: rgba(109, 40, 217, 0.18);
@@ -25,11 +32,43 @@
   --amber-soft: rgba(217, 119, 6, 0.12);
   --danger: #dc2626;
   --danger-soft: rgba(220, 38, 38, 0.1);
-  --blue-sop: #2563eb;
-  --blue-soft: rgba(37, 99, 235, 0.1);
+  --blue-sop: #1951fc;
+  --blue-soft: rgba(25, 81, 252, 0.12);
   --emerald: #059669;
   --emerald-soft: rgba(5, 150, 105, 0.1);
   --shadow-card: 0 10px 30px -12px rgba(15, 23, 42, 0.08);
+}
+
+html.dark {
+  /* Dark Theme — Obsidian Void, Midnight Sapphire, Electric Cobalt & Ice Highlight */
+  --bg-canvas: #02050d;
+  --bg-surface: rgba(6, 17, 46, 0.78);
+  --bg-elevated: rgba(9, 27, 78, 0.72);
+  --bg-subtle: rgba(25, 81, 252, 0.18);
+  --text-primary: #f0f8ff;
+  --text-secondary: #cbe7fd;
+  --text-muted: #7aa7e8;
+  --border-subtle: rgba(55, 129, 252, 0.22);
+  --border-strong: rgba(203, 231, 253, 0.36);
+
+  --sapphire-deep: #03195b;
+  --cobalt-royal: #0b2cb1;
+  --cobalt-electric: #1951fc;
+  --azure-bright: #3781fc;
+  --ice-glow: #cbe7fd;
+
+  --teal-primary: #3781fc;
+  --teal-soft: rgba(25, 81, 252, 0.22);
+  --teal-glow: rgba(55, 129, 252, 0.42);
+  --amber-accent: #fbbf24;
+  --amber-soft: rgba(251, 191, 36, 0.15);
+  --danger: #f87171;
+  --danger-soft: rgba(248, 113, 113, 0.15);
+  --blue-sop: #3781fc;
+  --blue-soft: rgba(55, 129, 252, 0.2);
+  --emerald: #34d399;
+  --emerald-soft: rgba(52, 211, 153, 0.15);
+  --shadow-card: 0 24px 60px -18px rgba(0, 0, 0, 0.85);
 }
 
 * {
@@ -52,8 +91,46 @@ body {
   font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 }
 
+/* Specular Volumetric Cobalt Glass Surfaces */
+.cobalt-glass-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow:
+    var(--shadow-card),
+    inset 0 1px 0 0 rgba(203, 231, 253, 0.22);
+  backdrop-filter: blur(18px);
+}
+
+.cobalt-pill-btn {
+  background: linear-gradient(135deg, #0b2cb1 0%, #1951fc 52%, #3781fc 100%);
+  color: #ffffff;
+  border: 1px solid rgba(203, 231, 253, 0.45);
+  box-shadow:
+    0 10px 28px -6px rgba(25, 81, 252, 0.55),
+    inset 0 1px 1px rgba(203, 231, 253, 0.55);
+}
+
+.cobalt-pill-btn:hover {
+  filter: brightness(1.08);
+}
+
+.cobalt-gradient-text {
+  background: linear-gradient(95deg, #3781fc 0%, #cbe7fd 52%, #3781fc 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+html:not(.dark) .cobalt-gradient-text {
+  background: linear-gradient(95deg, #03195b 0%, #1951fc 52%, #3781fc 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Accessible focus outlines */
 :focus-visible {
-  outline: 2px solid var(--accent-primary);
+  outline: 2px solid var(--accent-primary, var(--azure-bright));
   outline-offset: 2px;
 }
 

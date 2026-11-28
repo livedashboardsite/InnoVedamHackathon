@@ -1,0 +1,9 @@
+{
+  "case_id": "U-017",
+  "ordered_path": ["Intake", "Build", "QA", "Release"],
+  "elapsed_minutes": 142,
+  "longest_wait_minutes": 61,
+  "variant": "Standard",
+  "bottleneck": { "between": ["Build", "QA"], "wait_minutes": 61 },
+  "evidence_event_ids": ["U-E1", "U-E2", "U-E3", "U-E4"]
+}

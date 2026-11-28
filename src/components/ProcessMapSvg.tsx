@@ -12,7 +12,6 @@ export function ProcessMapSvg({ nodes, edges, standardActivities }: ProcessMapSv
   const prefersReduced = useReducedMotion();
   const [hoveredEdge, setHoveredEdge] = useState<ProcessEdge | null>(null);
 
-  // Order nodes: Standard SOP activities first, then any undocumented activities
   const orderedNodes = [
     ...standardActivities.filter((n) => nodes.includes(n)),
     ...nodes.filter((n) => !standardActivities.includes(n)),
@@ -31,7 +30,6 @@ export function ProcessMapSvg({ nodes, edges, standardActivities }: ProcessMapSv
   orderedNodes.forEach((name, idx) => {
     const row = Math.floor(idx / cols);
     const colInRow = idx % cols;
-    // Serpentine layout so consecutive SOP steps connect cleanly across rows
     const col = row % 2 === 1 ? cols - 1 - colInRow : colInRow;
     posMap.set(name, {
       x: padX + col * colWidth,
@@ -48,24 +46,35 @@ export function ProcessMapSvg({ nodes, edges, standardActivities }: ProcessMapSv
         <div className="flex flex-wrap items-center gap-4">
           <span className="inline-flex items-center gap-1.5">
             <span className="inline-block h-1 w-5 rounded" style={{ background: 'var(--blue-sop)' }} />
-            <span>Allowed by SOP route</span>
+            <span>Allowed by SOP route (blue)</span>
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span className="inline-block h-1 w-5 rounded" style={{ background: 'var(--danger)' }} />
-            <span>Not in SOP (deviation / loop)</span>
+            <span>Not in SOP (red deviation / loop)</span>
           </span>
         </div>
         <span className="font-mono-data" style={{ color: 'var(--text-muted)' }}>
-          Line width = frequency &bull; Label = case count
+          Line width = frequency &bull; Label = case count &bull; Live pulses
         </span>
       </div>
 
       <div
-        className="overflow-x-auto rounded-xl p-2"
+        className="overflow-x-auto rounded-2xl p-2"
         style={{ background: 'var(--bg-canvas)', border: '1px solid var(--border-subtle)' }}
       >
         <svg viewBox={`0 0 ${svgW} ${svgH}`} className="w-full min-w-[640px] h-auto">
           <defs>
+            <linearGradient id="pm-node-grad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#0b2cb1" stopOpacity="0.48" />
+              <stop offset="100%" stopColor="#03195b" stopOpacity="0.92" />
+            </linearGradient>
+            <filter id="pm-glow" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="3" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
             <marker id="pm-arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
               <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--blue-sop)" />
             </marker>
@@ -74,7 +83,6 @@ export function ProcessMapSvg({ nodes, edges, standardActivities }: ProcessMapSv
             </marker>
           </defs>
 
-          {/* Edges */}
           {edges.map((edge, idx) => {
             const p1 = posMap.get(edge.source);
             const p2 = posMap.get(edge.target);
@@ -82,14 +90,13 @@ export function ProcessMapSvg({ nodes, edges, standardActivities }: ProcessMapSv
 
             const strokeColor = edge.allowedBySop ? 'var(--blue-sop)' : 'var(--danger)';
             const marker = edge.allowedBySop ? 'url(#pm-arrow-blue)' : 'url(#pm-arrow-red)';
-            const width = 1.6 + (edge.caseCount / maxCount) * 4.2;
+            const width = 1.8 + (edge.caseCount / maxCount) * 4.4;
 
             let d = '';
             let labelX = (p1.x + p2.x) / 2;
             let labelY = (p1.y + p2.y) / 2 - 10;
 
             if (edge.source === edge.target) {
-              // Self-loop above node
               d = `M ${p1.x - 22} ${p1.y - 24} C ${p1.x - 45} ${p1.y - 78}, ${p1.x + 45} ${p1.y - 78}, ${p1.x + 22} ${p1.y - 24}`;
               labelX = p1.x;
               labelY = p1.y - 68;
@@ -104,7 +111,6 @@ export function ProcessMapSvg({ nodes, edges, standardActivities }: ProcessMapSv
               const endX = p2.x - ux * 68;
               const endY = p2.y - uy * 26;
 
-              // Curve non-SOP edges or backward hops to prevent overlapping lines
               const curveOffset = !edge.allowedBySop ? -42 : Math.abs(p2.idx - p1.idx) > 1 ? 36 : 0;
               const nx = -uy;
               const ny = ux;
@@ -116,6 +122,8 @@ export function ProcessMapSvg({ nodes, edges, standardActivities }: ProcessMapSv
               labelY = 0.25 * startY + 0.5 * cy + 0.25 * endY - 6;
             }
 
+            const pathId = `pm-path-${idx}`;
+
             return (
               <g
                 key={edge.id}
@@ -124,26 +132,37 @@ export function ProcessMapSvg({ nodes, edges, standardActivities }: ProcessMapSv
                 onMouseLeave={() => setHoveredEdge(null)}
               >
                 <motion.path
+                  id={pathId}
                   d={d}
                   fill="none"
                   stroke={strokeColor}
                   strokeWidth={width}
-                  strokeOpacity={hoveredEdge && hoveredEdge.id !== edge.id ? 0.35 : 0.88}
+                  strokeOpacity={hoveredEdge && hoveredEdge.id !== edge.id ? 0.35 : 0.9}
                   strokeDasharray={edge.allowedBySop ? undefined : '6 4'}
                   markerEnd={marker}
                   initial={prefersReduced ? false : { pathLength: 0, opacity: 0 }}
                   animate={{ pathLength: 1, opacity: 1 }}
                   transition={{ duration: prefersReduced ? 0 : 0.65, delay: prefersReduced ? 0 : idx * 0.04 }}
                 />
+
+                {/* Live traveling photon particle along edge */}
+                {!prefersReduced && (
+                  <circle r={edge.allowedBySop ? 3.2 : 3.6} fill={edge.allowedBySop ? '#cbe7fd' : '#f87171'} filter="url(#pm-glow)">
+                    <animateMotion dur={`${Math.max(1.8, 3.6 - edge.caseCount * 0.15)}s`} repeatCount="indefinite" begin={`${idx * 0.22}s`}>
+                      <mpath href={`#${pathId}`} />
+                    </animateMotion>
+                  </circle>
+                )}
+
                 <rect
                   x={labelX - 13}
                   y={labelY - 11}
                   width="26"
                   height="16"
-                  rx="6"
-                  fill="var(--bg-surface)"
+                  rx="8"
+                  fill="var(--bg-canvas)"
                   stroke={strokeColor}
-                  strokeWidth="1"
+                  strokeWidth="1.2"
                 />
                 <text
                   x={labelX}
@@ -160,7 +179,6 @@ export function ProcessMapSvg({ nodes, edges, standardActivities }: ProcessMapSv
             );
           })}
 
-          {/* Nodes */}
           {orderedNodes.map((name) => {
             const pos = posMap.get(name)!;
             const inStd = standardActivities.includes(name);
@@ -169,16 +187,16 @@ export function ProcessMapSvg({ nodes, edges, standardActivities }: ProcessMapSv
                 <rect
                   width="148"
                   height="48"
-                  rx="12"
-                  fill="var(--bg-surface)"
-                  stroke={inStd ? 'var(--teal-primary)' : 'var(--amber-accent)'}
-                  strokeWidth="1.6"
+                  rx="24"
+                  fill="url(#pm-node-grad)"
+                  stroke={inStd ? 'rgba(203, 231, 253, 0.55)' : 'var(--amber-accent)'}
+                  strokeWidth="1.5"
                 />
                 <text
                   x="74"
                   y="28"
                   textAnchor="middle"
-                  fill="var(--text-primary)"
+                  fill="#ffffff"
                   fontSize="11.5"
                   fontWeight="600"
                 >
@@ -192,11 +210,7 @@ export function ProcessMapSvg({ nodes, edges, standardActivities }: ProcessMapSv
 
       {hoveredEdge && (
         <div
-          className="rounded-xl px-3.5 py-2 text-xs font-mono-data flex flex-wrap items-center justify-between gap-2"
-          style={{
-            background: 'var(--bg-elevated)',
-            border: '1px solid var(--border-subtle)',
-          }}
+          className="cobalt-glass-card rounded-xl px-3.5 py-2 text-xs font-mono-data flex flex-wrap items-center justify-between gap-2"
         >
           <span>
             <strong>{hoveredEdge.source}</strong> &rarr; <strong>{hoveredEdge.target}</strong> (

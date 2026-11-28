@@ -323,20 +323,29 @@ export function BeforeItBreaksView({ workbook }: BeforeItBreaksViewProps) {
               const d = `M ${sx} ${sy} Q ${cx} ${cy} ${ex} ${ey}`;
               const lx = 0.25 * sx + 0.5 * cx + 0.25 * ex;
               const ly = 0.25 * sy + 0.5 * cy + 0.25 * ey - 4;
+              const bibPathId = `bib-edge-${dep.edge_id}`;
 
               return (
-                <g key={dep.edge_id} opacity={isActive ? 1 : 0.25}>
+                <g key={dep.edge_id} opacity={isActive ? 1 : 0.22}>
                   <motion.path
+                    id={bibPathId}
                     d={d}
                     fill="none"
                     stroke={stroke}
-                    strokeWidth={isActive ? 2.6 : 1.3}
+                    strokeWidth={isActive ? 2.8 : 1.3}
                     strokeDasharray={dep.evidence === 'Inferred' || dep.evidence === 'Unknown' ? '5 4' : undefined}
                     markerEnd={isActive ? 'url(#bib-arrow-active)' : 'url(#bib-arrow-muted)'}
                     initial={prefersReduced ? false : { pathLength: 0 }}
                     animate={{ pathLength: 1 }}
                     transition={{ duration: prefersReduced ? 0 : 0.55, delay: prefersReduced ? 0 : idx * 0.04 }}
                   />
+                  {isActive && !prefersReduced && (
+                    <circle r="3.4" fill={stroke}>
+                      <animateMotion dur="2.1s" repeatCount="indefinite" begin={`${idx * 0.2}s`}>
+                        <mpath href={`#${bibPathId}`} />
+                      </animateMotion>
+                    </circle>
+                  )}
                   {isActive && (
                     <text
                       x={lx}

@@ -160,11 +160,7 @@ export function OrganisationView({
           <button
             type="button"
             onClick={() => multiInputRef.current?.click()}
-            className="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold cursor-pointer"
-            style={{
-              background: 'var(--teal-primary)',
-              color: '#ffffff',
-            }}
+            className="cobalt-pill-btn inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold cursor-pointer"
           >
             <Upload className="h-3.5 w-3.5" />
             Multi-File Auto-Detect Upload (.xlsx)
@@ -210,9 +206,16 @@ export function OrganisationView({
                   <motion.span
                     layoutId="org-tab-pill"
                     transition={{ type: 'spring', stiffness: 400, damping: 32 }}
-                    className="absolute inset-0 rounded-xl"
+                    className="absolute inset-0 rounded-full"
                     style={{
-                      background: tab.key === 'before' ? 'var(--amber-accent)' : 'var(--teal-primary)',
+                      background:
+                        tab.key === 'before'
+                          ? 'linear-gradient(135deg, #b45309, #f59e0b)'
+                          : 'linear-gradient(135deg, #0b2cb1, #1951fc, #3781fc)',
+                      boxShadow:
+                        tab.key === 'before'
+                          ? '0 6px 18px rgba(245, 158, 11, 0.35)'
+                          : '0 6px 20px rgba(25, 81, 252, 0.48), inset 0 1px 0 rgba(203, 231, 253, 0.45)',
                     }}
                   />
                 )}
@@ -570,7 +573,7 @@ export function OrganisationView({
                             step={5}
                             value={whatIfReductionPct}
                             onChange={(e) => setWhatIfReductionPct(Number(e.target.value))}
-                            className="w-full accent-teal-500 mt-2 cursor-pointer"
+                            className="w-full accent-[#1951fc] mt-2 cursor-pointer"
                           />
                         </div>
                       </div>

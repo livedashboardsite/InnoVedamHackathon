@@ -1,6 +1,8 @@
 import { useState } from "react";
-import { BrowserRouter, Routes, Route, NavLink } from "react-router-dom";
+// Cleaned up the imports into one line:
+import { BrowserRouter, Routes, Route, NavLink, useLocation } from "react-router-dom";
 import { LayoutDashboard, Network, FolderSearch, Lightbulb, FlaskConical, Database } from "lucide-react";
+
 import Dashboard from "./pages/Dashboard";
 import CaseExplorer from "./pages/CaseExplorer";
 import CaseDetail from "./pages/CaseDetail";
@@ -8,8 +10,24 @@ import ProcessMap from "./pages/ProcessMap";
 import Insights from "./pages/Insights";
 import UnseenTest from "./pages/UnseenTest";
 
+// 1. The new Animated Component
+function AnimatedRoutes({ domain }) {
+  const location = useLocation();
+  return (
+    <div key={location.pathname} className="animate-fade-in-up h-full">
+      <Routes location={location}>
+         <Route path="/" element={<Dashboard domain={domain} />} />
+         <Route path="/map" element={<ProcessMap domain={domain} />} />
+         <Route path="/cases" element={<CaseExplorer domain={domain} />} />
+         <Route path="/cases/:id" element={<CaseDetail domain={domain} />} />
+         <Route path="/insights" element={<Insights domain={domain} />} />
+         <Route path="/unseen" element={<UnseenTest domain={domain} />} />
+      </Routes>
+    </div>
+  );
+}
+
 export default function App() {
-  // Global State for the selected dataset
   const [domain, setDomain] = useState("client_delivery");
 
   return (
@@ -55,7 +73,7 @@ export default function App() {
               <FlaskConical size={18} /> Unseen Test
             </NavLink>
           </nav>
-                    {/* ADD THIS DISCLAIMER AT THE BOTTOM OF THE SIDEBAR */}
+
           <div className="mt-auto p-4 border-t border-slate-800">
             <div className="bg-slate-800 rounded-lg p-3">
               <p className="text-[10px] text-slate-400 leading-tight">
@@ -66,15 +84,8 @@ export default function App() {
         </aside>
 
         <main className="flex-1 p-8 overflow-auto">
-          <Routes>
-            {/* We pass the domain prop to every page so it can fetch the right data */}
-            <Route path="/" element={<Dashboard domain={domain} />} />
-            <Route path="/map" element={<ProcessMap domain={domain} />} />
-            <Route path="/cases" element={<CaseExplorer domain={domain} />} />
-            <Route path="/cases/:id" element={<CaseDetail domain={domain} />} />
-            <Route path="/insights" element={<Insights domain={domain} />} />
-            <Route path="/unseen" element={<UnseenTest domain={domain} />} />
-          </Routes>
+          {/* 2. Using the new AnimatedRoutes here instead of the old Routes block */}
+          <AnimatedRoutes domain={domain} />
         </main>
 
       </div>

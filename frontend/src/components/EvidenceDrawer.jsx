@@ -3,9 +3,11 @@ import { X } from "lucide-react";
 export default function EvidenceDrawer({ open, onClose, title, items }) {
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/30 backdrop-blur-sm transition-opacity" onClick={onClose}>
+    // Added animate-fade-in to the background overlay
+    <div className="fixed inset-0 z-50 flex justify-end bg-black/30 backdrop-blur-sm animate-fade-in" onClick={onClose}>
       <div
-        className="w-[500px] bg-white h-full p-6 overflow-auto shadow-2xl flex flex-col"
+        // Added animate-slide-in-right to the main drawer panel
+        className="w-[500px] bg-white h-full p-6 overflow-auto shadow-2xl flex flex-col animate-slide-in-right"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex justify-between items-center mb-6 border-b pb-4">

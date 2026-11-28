@@ -31,9 +31,9 @@ export default function UnseenTest({ domain }) {
 
       <div className="bg-white border border-slate-200 rounded-xl p-8 shadow-sm text-center">
         {!result && !loading && (
-          <button 
+                   <button 
             onClick={runTest}
-            className="bg-teal-600 hover:bg-teal-700 text-white px-8 py-4 rounded-xl font-bold text-lg flex items-center justify-center gap-2 mx-auto transition"
+            className="bg-teal-600 hover:bg-teal-700 text-white px-8 py-4 rounded-xl font-bold text-lg flex items-center justify-center gap-2 mx-auto transition-transform hover:scale-105 active:scale-95 shadow-lg shadow-teal-600/20"
           >
             <PlayCircle size={24} /> Run Unseen Test for {domain.replace(/_/g, " ")}
           </button>

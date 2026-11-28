@@ -53,20 +53,20 @@ export default function Dashboard({ domain }) {
     <div className="space-y-6 max-w-6xl mx-auto">
       <h1 className="text-2xl font-bold text-slate-800 capitalize">Dashboard Overview: {domain.replace(/_/g, " ")}</h1>
 
-      <div className="grid grid-cols-4 gap-4">
-        <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+           <div className="grid grid-cols-4 gap-4">
+        <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm animate-fade-in-up" style={{ animationDelay: '0ms' }}>
           <div className="text-sm text-slate-500">Cases analyzed</div>
           <div className="text-3xl font-bold mt-1 text-slate-800">{data.case_count}</div>
         </div>
-        <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+        <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm animate-fade-in-up" style={{ animationDelay: '100ms' }}>
           <div className="text-sm text-slate-500">Variants found</div>
           <div className="text-3xl font-bold mt-1 text-slate-800">{data.variant_count}</div>
         </div>
-        <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+        <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm animate-fade-in-up" style={{ animationDelay: '200ms' }}>
           <div className="text-sm text-slate-500">Happy-path share</div>
           <div className="text-3xl font-bold mt-1 text-slate-800">{data.happy_path_percent}%</div>
         </div>
-        <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+        <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm animate-fade-in-up" style={{ animationDelay: '300ms' }}>
           <div className="text-sm text-slate-500">Avg elapsed</div>
           <div className="text-3xl font-bold mt-1 text-slate-800">{data.avg_elapsed_minutes} min</div>
         </div>

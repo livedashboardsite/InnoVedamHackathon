@@ -14,22 +14,23 @@ export function LumenLogo({
   const [imgFailed, setImgFailed] = useState(false);
 
   const iconDims =
-    size === 'sm' ? 'h-8 w-8' : size === 'lg' ? 'h-11 w-11' : 'h-9 w-9';
+    size === 'sm' ? 'h-9 w-9' : size === 'lg' ? 'h-12 w-12' : 'h-10 w-10';
 
   return (
-    <div className="inline-flex items-center gap-2.5">
+    <div className="inline-flex items-center gap-3">
       <div
-        className={`relative flex ${iconDims} shrink-0 items-center justify-center rounded-xl overflow-hidden shadow-sm`}
+        className={`relative flex ${iconDims} shrink-0 items-center justify-center rounded-xl overflow-hidden shadow-lg`}
         style={{
-          background: '#050505',
-          border: '1px solid rgba(55, 129, 252, 0.45)',
+          background: '#02050d',
+          border: '1px solid rgba(55, 129, 252, 0.4)',
+          boxShadow: '0 0 16px -2px rgba(25, 81, 252, 0.45)',
         }}
       >
         {!imgFailed ? (
           <img
             src="/lumen-logo.jpg"
-            alt="Lumen logo"
-            className="h-full w-full object-cover"
+            alt="Lumen"
+            className="h-full w-full object-contain p-0.5"
             onError={() => setImgFailed(true)}
           />
         ) : (

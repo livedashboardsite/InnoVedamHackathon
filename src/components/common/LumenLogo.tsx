@@ -4,12 +4,14 @@ interface LumenLogoProps {
   size?: 'sm' | 'md' | 'lg';
   showTagline?: boolean;
   darkText?: boolean;
+  iconOnly?: boolean;
 }
 
 export function LumenLogo({
   size = 'md',
   showTagline = false,
   darkText = false,
+  iconOnly = false,
 }: LumenLogoProps) {
   const [imgFailed, setImgFailed] = useState(false);
 
@@ -56,24 +58,26 @@ export function LumenLogo({
         )}
       </div>
 
-      <div className="leading-tight">
-        <div
-          className={`font-display font-bold tracking-tight ${
-            size === 'sm' ? 'text-sm' : size === 'lg' ? 'text-xl' : 'text-base'
-          }`}
-          style={{ color: darkText ? '#050505' : undefined }}
-        >
-          Lumen
-        </div>
-        {showTagline && (
+      {!iconOnly && (
+        <div className="leading-tight">
           <div
-            className="text-[11px] font-medium"
-            style={{ color: darkText ? '#0B2CB1' : 'var(--azure-bright)' }}
+            className={`font-display font-bold tracking-tight ${
+              size === 'sm' ? 'text-sm' : size === 'lg' ? 'text-xl' : 'text-base'
+            }`}
+            style={{ color: darkText ? '#050505' : undefined }}
           >
-            Illuminate the Unwritten Process
+            Lumen
           </div>
-        )}
-      </div>
+          {showTagline && (
+            <div
+              className="text-[11px] font-medium"
+              style={{ color: darkText ? '#0B2CB1' : 'var(--azure-bright)' }}
+            >
+              Illuminate the Unwritten Process
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

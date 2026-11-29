@@ -41,12 +41,20 @@ export function DashboardShell({
 
   const renderSidebar = (isMobile = false) => (
     <div className="glass-sidebar flex h-full flex-col text-slate-900">
-      <div className="flex items-center justify-between px-4 py-4 border-b border-slate-200/80">
+      <div className="flex items-center justify-between px-3 py-4 border-b border-slate-200/80">
         {!collapsed || isMobile ? (
           <LumenLogo size="md" showTagline />
         ) : (
-          <div className="mx-auto">
-            <LumenLogo size="sm" />
+          <div className="w-full flex items-center justify-center">
+            <button
+              type="button"
+              onClick={() => setCollapsed(false)}
+              className="cursor-pointer group flex items-center justify-center"
+              title="Expand sidebar"
+              aria-label="Expand sidebar"
+            >
+              <LumenLogo size="sm" iconOnly />
+            </button>
           </div>
         )}
         {isMobile ? (
@@ -58,16 +66,17 @@ export function DashboardShell({
           >
             <X className="h-5 w-5" />
           </button>
-        ) : (
+        ) : !collapsed ? (
           <button
             type="button"
-            onClick={() => setCollapsed((c) => !c)}
+            onClick={() => setCollapsed(true)}
             className="hidden lg:inline-flex rounded-lg p-1.5 text-slate-500 hover:bg-slate-900/[0.05] hover:text-slate-900 cursor-pointer"
-            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            title="Collapse sidebar"
+            aria-label="Collapse sidebar"
           >
-            {collapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
+            <ChevronLeft className="h-4 w-4" />
           </button>
-        )}
+        ) : null}
       </div>
 
       {organization && (!collapsed || isMobile) && (
@@ -142,7 +151,22 @@ export function DashboardShell({
           collapsed ? 'w-20' : 'w-68'
         }`}
       >
-        {renderSidebar(false)}
+        <div className="relative h-full">
+          {renderSidebar(false)}
+
+          {/* Dedicated Expand Button on right edge when collapsed */}
+          {collapsed && (
+            <button
+              type="button"
+              onClick={() => setCollapsed(false)}
+              className="absolute -right-3 top-6 z-20 flex h-6 w-6 items-center justify-center rounded-full border border-slate-300/80 bg-white shadow-md text-slate-600 hover:text-blue-600 hover:border-blue-400 hover:scale-110 transition cursor-pointer"
+              title="Expand sidebar"
+              aria-label="Expand sidebar"
+            >
+              <ChevronRight className="h-3.5 w-3.5" />
+            </button>
+          )}
+        </div>
       </aside>
 
       {/* Mobile Drawer */}

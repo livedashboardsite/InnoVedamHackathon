@@ -34,7 +34,7 @@ export function FormField({
         className="block text-sm font-medium text-slate-800"
       >
         {label}
-        {required && <span className="ml-1 text-violet-600">*</span>}
+        {required && <span className="ml-1 text-[#2563EB]">*</span>}
       </label>
       {children}
       {error ? (
@@ -49,7 +49,7 @@ export function FormField({
 }
 
 export const enterpriseInputClass =
-  'w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 shadow-xs transition focus:border-violet-600 focus:outline-none focus:ring-3 focus:ring-violet-600/15 disabled:bg-slate-50 disabled:text-slate-500';
+  'w-full rounded-xl border border-slate-200 bg-white/90 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 shadow-xs transition focus:border-[#2563EB] focus:outline-none focus:ring-3 focus:ring-[#2563EB]/20 disabled:opacity-60';
 
 interface PasswordInputProps
   extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> {
@@ -88,16 +88,16 @@ interface AlertBannerProps {
 export function AlertBanner({ variant, title, message }: AlertBannerProps) {
   const styles = {
     error: {
-      wrap: 'border-red-200 bg-red-50 text-red-800',
-      icon: <AlertCircle className="h-4 w-4 shrink-0 text-red-600 mt-0.5" />,
+      wrap: 'border-red-500/30 bg-red-500/10 text-red-200',
+      icon: <AlertCircle className="h-4 w-4 shrink-0 text-red-400 mt-0.5" />,
     },
     success: {
-      wrap: 'border-emerald-200 bg-emerald-50 text-emerald-800',
-      icon: <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 mt-0.5" />,
+      wrap: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-200',
+      icon: <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400 mt-0.5" />,
     },
     info: {
-      wrap: 'border-violet-200 bg-violet-50 text-violet-900',
-      icon: <Info className="h-4 w-4 shrink-0 text-violet-600 mt-0.5" />,
+      wrap: 'border-blue-500/30 bg-blue-500/10 text-blue-100',
+      icon: <Info className="h-4 w-4 shrink-0 text-[#3B82F6] mt-0.5" />,
     },
   }[variant];
 
@@ -119,23 +119,23 @@ export function ToastContainer() {
   const { toast, dismissToast } = useAuth();
   if (!toast) return null;
 
-  const isSuccess = toast.type === 'success';
+  const isErr = toast.type === 'error';
   return (
-    <div className="fixed right-4 top-4 z-50 max-w-sm">
+    <div className="fixed top-4 right-4 z-50 max-w-sm">
       <div
         role="status"
-        className={`flex items-start gap-3 rounded-xl border px-4 py-3 shadow-lg ${
-          isSuccess
-            ? 'border-emerald-200 bg-white text-slate-900'
-            : 'border-red-200 bg-white text-slate-900'
+        className={`flex items-start gap-3 rounded-xl border px-4 py-3 text-sm shadow-xl backdrop-blur-md ${
+          isErr
+            ? 'border-red-200 bg-white/95 text-red-800'
+            : 'border-emerald-200 bg-white/95 text-emerald-800'
         }`}
       >
-        {isSuccess ? (
-          <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600 mt-0.5" />
+        {isErr ? (
+          <AlertCircle className="h-4 w-4 shrink-0 text-red-400 mt-0.5" />
         ) : (
-          <AlertCircle className="h-5 w-5 shrink-0 text-red-600 mt-0.5" />
+          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400 mt-0.5" />
         )}
-        <p className="text-sm font-medium text-slate-800">{toast.message}</p>
+        <span className="flex-1 font-medium">{toast.message}</span>
         <button
           type="button"
           onClick={dismissToast}
@@ -149,13 +149,13 @@ export function ToastContainer() {
   );
 }
 
-export function FullPageLoader({ label = 'Verifying session...' }: { label?: string }) {
+export function FullPageLoader({ label = 'Loading Lumen...' }: { label?: string }) {
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center gap-3 px-4">
-      <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-50 border border-violet-200">
-        <Loader2 className="h-6 w-6 animate-spin text-violet-700" />
+    <div className="min-h-screen bg-[#F8FAFC] flex flex-col items-center justify-center gap-3 px-4 text-slate-900">
+      <div className="glass-surface flex h-11 w-11 items-center justify-center rounded-2xl">
+        <Loader2 className="h-5 w-5 animate-spin text-[#3B82F6]" />
       </div>
-      <p className="text-sm font-medium text-slate-700">{label}</p>
+      <p className="text-sm font-medium text-[#94A3B8]">{label}</p>
     </div>
   );
 }

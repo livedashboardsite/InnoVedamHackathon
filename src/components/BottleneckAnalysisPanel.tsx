@@ -1,4 +1,5 @@
-import { Activity, Layers, Repeat, Users } from 'lucide-react';
+import { useState } from 'react';
+import { Activity, ChevronDown, ChevronRight, Layers, Repeat, Users } from 'lucide-react';
 import type { BackendBottleneckAnalysis } from '../types/processIntelligence';
 import { AnimatedBar, NatureBadge } from './uiBits';
 
@@ -17,12 +18,19 @@ function severityStyle(severity: string): { bg: string; color: string } {
 }
 
 export function BottleneckAnalysisPanel({ bottlenecks }: BottleneckAnalysisPanelProps) {
+  const [expandedActivity, setExpandedActivity] = useState<string | null>(
+    bottlenecks.bottleneck_activities?.[0]?.activity ?? null
+  );
   const proc = bottlenecks.processing_time_metrics;
   const wait = bottlenecks.waiting_time_metrics;
   const ranked = bottlenecks.bottleneck_activities ?? [];
   const workload = bottlenecks.resource_workload;
   const queue = bottlenecks.queue_accumulation;
   const rework = bottlenecks.rework_impact;
+
+  const procByActivity = new Map(
+    (proc?.by_activity ?? []).map((p) => [p.activity, p])
+  );
 
   const maxQueue = Math.max(
     1,
@@ -128,45 +136,97 @@ export function BottleneckAnalysisPanel({ bottlenecks }: BottleneckAnalysisPanel
             No bottleneck activities detected.
           </div>
         ) : (
-          <table className="w-full text-left text-xs">
-            <thead>
-              <tr
-                className="font-mono-data"
-                style={{ color: 'var(--text-muted)', borderBottom: '1px solid var(--border-subtle)' }}
-              >
-                <th className="py-2 pr-3">Activity</th>
-                <th className="py-2 pr-3">Severity</th>
-                <th className="py-2 pr-3">Avg Wait</th>
-                <th className="py-2 pr-3">P90 Wait</th>
-                <th className="py-2 pr-3">Wait Share</th>
-                <th className="py-2 pr-3">Delayed Cases</th>
-                <th className="py-2">Peak Queue</th>
-              </tr>
-            </thead>
-            <tbody>
-              {ranked.map((item) => {
-                const st = severityStyle(item.severity);
-                return (
-                  <tr key={item.activity} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
-                    <td className="py-2.5 pr-3 font-medium">{item.activity}</td>
-                    <td className="py-2.5 pr-3">
+          <div className="space-y-2.5">
+            {ranked.map((item) => {
+              const st = severityStyle(item.severity);
+              const isExpanded = expandedActivity === item.activity;
+              const procStats = procByActivity.get(item.activity);
+              const evidenceCases = (bottlenecks.delayed_cases ?? [])
+                .filter((d) => d.longest_wait_step === item.activity)
+                .map((d) => `${d.case_id} (${d.longest_wait_minutes}m)`);
+
+              return (
+                <div
+                  key={item.activity}
+                  className="rounded-xl overflow-hidden"
+                  style={{ background: 'var(--bg-elevated)', border: '1px solid var(--border-subtle)' }}
+                >
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setExpandedActivity(isExpanded ? null : item.activity)
+                    }
+                    aria-expanded={isExpanded}
+                    className="w-full flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-left text-xs cursor-pointer hover:bg-white/[0.02] transition"
+                  >
+                    <div className="flex items-center gap-2.5">
+                      {isExpanded ? (
+                        <ChevronDown className="h-4 w-4 text-[#94A3B8]" />
+                      ) : (
+                        <ChevronRight className="h-4 w-4 text-[#94A3B8]" />
+                      )}
+                      <span className="font-semibold text-sm">{item.activity}</span>
                       <span
                         className="rounded-full px-2 py-0.5 text-[11px] font-mono-data font-semibold"
                         style={{ background: st.bg, color: st.color }}
                       >
                         {item.severity}
                       </span>
-                    </td>
-                    <td className="py-2.5 pr-3 font-mono-data">{item.avg_wait_minutes}m</td>
-                    <td className="py-2.5 pr-3 font-mono-data">{item.p90_wait_minutes}m</td>
-                    <td className="py-2.5 pr-3 font-mono-data">{item.share_of_total_wait_pct}%</td>
-                    <td className="py-2.5 pr-3 font-mono-data">{item.delayed_case_count}</td>
-                    <td className="py-2.5 font-mono-data">{item.peak_queue_depth}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-4 font-mono-data" style={{ color: 'var(--text-secondary)' }}>
+                      <span>Avg Wait: <strong>{item.avg_wait_minutes}m</strong></span>
+                      <span>P90: <strong>{item.p90_wait_minutes}m</strong></span>
+                      <span>Share: <strong>{item.share_of_total_wait_pct}%</strong></span>
+                      <span>Delayed: <strong>{item.delayed_case_count}</strong></span>
+                      <span>Peak Q: <strong>{item.peak_queue_depth}</strong></span>
+                    </div>
+                  </button>
+
+                  {isExpanded && (
+                    <div
+                      className="px-4 py-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 text-xs"
+                      style={{ borderTop: '1px solid var(--border-subtle)' }}
+                    >
+                      <div className="rounded-lg p-2.5" style={{ background: 'var(--bg-canvas)' }}>
+                        <div className="font-mono-data" style={{ color: 'var(--text-muted)' }}>
+                          Avg / Median Processing (P1)
+                        </div>
+                        <div className="font-mono-data font-bold mt-1">
+                          {procStats?.avg_minutes ?? '—'}m / {procStats?.median_minutes ?? '—'}m
+                        </div>
+                      </div>
+                      <div className="rounded-lg p-2.5" style={{ background: 'var(--bg-canvas)' }}>
+                        <div className="font-mono-data" style={{ color: 'var(--text-muted)' }}>
+                          Avg / P90 Waiting (P2)
+                        </div>
+                        <div className="font-mono-data font-bold mt-1" style={{ color: 'var(--amber-accent)' }}>
+                          {item.avg_wait_minutes}m / {item.p90_wait_minutes}m
+                        </div>
+                      </div>
+                      <div className="rounded-lg p-2.5" style={{ background: 'var(--bg-canvas)' }}>
+                        <div className="font-mono-data" style={{ color: 'var(--text-muted)' }}>
+                          Delayed Cases / Peak Queue
+                        </div>
+                        <div className="font-mono-data font-bold mt-1">
+                          {item.delayed_case_count} cases &bull; depth {item.peak_queue_depth}
+                        </div>
+                      </div>
+                      <div className="rounded-lg p-2.5" style={{ background: 'var(--bg-canvas)' }}>
+                        <div className="font-mono-data" style={{ color: 'var(--text-muted)' }}>
+                          Supporting Evidence
+                        </div>
+                        <div className="font-mono-data text-[11px] mt-1 truncate" title={evidenceCases.join(', ')}>
+                          {evidenceCases.length > 0
+                            ? evidenceCases.slice(0, 4).join(', ')
+                            : 'No threshold-delayed cases at this step'}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
         )}
       </div>
 

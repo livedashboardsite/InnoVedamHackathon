@@ -9,6 +9,7 @@ import { SignupLandingPage } from './pages/auth/SignupLandingPage';
 import { ForgotPasswordPage } from './pages/auth/ForgotPasswordPage';
 import { JoinOrganizationPage } from './pages/auth/JoinOrganizationPage';
 import { LoginPage } from './pages/auth/LoginPage';
+import { LandingPage } from './pages/LandingPage';
 import { AdminDashboard } from './pages/dashboards/AdminDashboard';
 import { EmployeeDashboard } from './pages/dashboards/EmployeeDashboard';
 import { HrDashboard } from './pages/dashboards/HrDashboard';
@@ -162,7 +163,7 @@ export function App() {
         <AuthProvider>
           <ToastContainer />
           <Routes>
-            <Route path="/" element={<RootRedirect />} />
+            <Route path="/" element={<LandingPage />} />
 
             <Route
               path="/login"

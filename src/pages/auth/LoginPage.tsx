@@ -84,19 +84,19 @@ export function LoginPage() {
         </FormField>
 
         <div className="flex items-center justify-between pt-1">
-          <label className="inline-flex items-center gap-2 text-sm text-slate-600 cursor-pointer select-none">
+          <label className="inline-flex items-center gap-2 text-sm text-[#94A3B8] cursor-pointer select-none">
             <input
               type="checkbox"
               checked={rememberMe}
               onChange={(e) => setRememberMe(e.target.checked)}
-              className="h-4 w-4 rounded border-slate-300 text-violet-700 focus:ring-violet-600"
+              className="h-4 w-4 rounded border-slate-300 bg-white text-[#2563EB] focus:ring-[#2563EB]"
             />
             Remember me
           </label>
 
           <Link
             to="/forgot-password"
-            className="text-sm font-medium text-violet-700 hover:text-violet-800"
+            className="text-sm font-medium text-[#3B82F6] hover:text-[#60A5FA]"
           >
             Forgot password?
           </Link>
@@ -105,7 +105,7 @@ export function LoginPage() {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-violet-700 px-4 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-violet-800 disabled:opacity-60 transition cursor-pointer"
+          className="lumen-btn-primary w-full inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold disabled:opacity-60 cursor-pointer"
         >
           {isSubmitting ? (
             <>
@@ -120,12 +120,12 @@ export function LoginPage() {
           )}
         </button>
 
-        <div className="pt-4 border-t border-slate-100 space-y-2 text-center text-sm text-slate-600">
+        <div className="pt-4 border-t border-[rgba(148,163,184,0.16)] space-y-2 text-center text-sm text-[#94A3B8]">
           <p>
             New organization?{' '}
             <Link
-              to="/signup"
-              className="font-semibold text-violet-700 hover:text-violet-800 inline-flex items-center gap-1"
+              to="/signup/create-organization"
+              className="font-semibold text-[#3B82F6] hover:text-[#60A5FA] inline-flex items-center gap-1"
             >
               Create an organization <ArrowRight className="h-3.5 w-3.5" />
             </Link>
@@ -133,8 +133,8 @@ export function LoginPage() {
           <p>
             Have an invitation code?{' '}
             <Link
-              to="/signup"
-              className="font-semibold text-slate-800 hover:text-violet-700"
+              to="/signup/join-organization"
+              className="font-semibold text-slate-900 hover:text-[#2563EB]"
             >
               Join existing organization
             </Link>

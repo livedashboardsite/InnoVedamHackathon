@@ -17,31 +17,29 @@ export function SignupLandingPage() {
       title="Create or Join an Organization"
       subtitle="Choose how you want to get started"
     >
-      <div className="grid gap-6 sm:grid-cols-2">
-        {/* Create Organization Card */}
+      <div className="grid gap-4 sm:grid-cols-2">
         <Link
           to="/signup/create-organization"
-          className="group block rounded-xl border border-violet-200 bg-white p-6 shadow-sm transition hover:bg-violet-50 hover:border-violet-300"
+          className="glass-surface lumen-card-hover group block rounded-xl p-5"
         >
-          <div className="flex items-center gap-4">
-            <ShieldCheck className="h-8 w-8 text-violet-700" />
-            <h3 className="text-lg font-medium text-violet-900">Create a New Organization</h3>
+          <div className="flex items-center gap-3">
+            <ShieldCheck className="h-7 w-7 text-[#2563EB]" />
+            <h3 className="text-base font-semibold text-slate-900">Create Organization</h3>
           </div>
-          <p className="mt-2 text-sm text-slate-600">
-            Register your company and become its Organization Admin. You'll get a dedicated workspace and full control.
+          <p className="mt-2 text-xs text-slate-600">
+            Register your company and become its Organization Admin with full governance control.
           </p>
         </Link>
-        {/* Join Organization Card */}
         <Link
           to="/signup/join-organization"
-          className="group block rounded-xl border border-violet-200 bg-white p-6 shadow-sm transition hover:bg-violet-50 hover:border-violet-300"
+          className="glass-surface lumen-card-hover group block rounded-xl p-5"
         >
-          <div className="flex items-center gap-4">
-            <Users className="h-8 w-8 text-violet-700" />
-            <h3 className="text-lg font-medium text-violet-900">Join an Existing Organization</h3>
+          <div className="flex items-center gap-3">
+            <Users className="h-7 w-7 text-[#2563EB]" />
+            <h3 className="text-base font-semibold text-slate-900">Join Organization</h3>
           </div>
-          <p className="mt-2 text-sm text-slate-600">
-            Use an invitation code from your administrator to join your company and get assigned your role.
+          <p className="mt-2 text-xs text-slate-600">
+            Use an invitation code from your administrator to join your company workspace.
           </p>
         </Link>
       </div>

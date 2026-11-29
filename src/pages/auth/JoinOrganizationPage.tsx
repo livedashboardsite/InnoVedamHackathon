@@ -134,7 +134,7 @@ export function JoinOrganizationPage() {
               {isValidatingInvite ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
               ) : (
-                <KeyRound className="h-3.5 w-3.5 text-violet-700" />
+                <KeyRound className="h-3.5 w-3.5 text-[#3B82F6]" />
               )}
               Verify
             </button>
@@ -218,7 +218,7 @@ export function JoinOrganizationPage() {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-violet-700 px-4 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-violet-800 disabled:opacity-60 transition cursor-pointer"
+          className="lumen-btn-primary w-full inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold disabled:opacity-60 cursor-pointer"
         >
           {isSubmitting ? (
             <>
@@ -233,9 +233,9 @@ export function JoinOrganizationPage() {
           )}
         </button>
 
-        <p className="text-center text-sm text-slate-600 pt-2">
+        <p className="text-center text-sm text-[#94A3B8] pt-2">
           Already registered?{' '}
-          <Link to="/login" className="font-semibold text-violet-700 hover:text-violet-800">
+          <Link to="/login" className="font-semibold text-[#3B82F6] hover:text-[#60A5FA]">
             Sign in
           </Link>
         </p>

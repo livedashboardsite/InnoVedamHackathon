@@ -46,6 +46,8 @@ const SECTIONS: NavSectionItem[] = [
   { id: 'hr-processes', label: 'HR Processes', icon: UsersRound },
   { id: 'it-processes', label: 'IT Processes', icon: Cpu },
   { id: 'process-intelligence', label: 'Process Intelligence', icon: GitMerge },
+  { id: 'sop-management', label: 'SOP Management', icon: Shield },
+  { id: 'process-optimization', label: 'Process Optimization', icon: Cpu },
   { id: 'settings', label: 'Settings', icon: Settings },
 ];
 
@@ -271,7 +273,11 @@ export function AdminDashboard() {
   }
 
   function handleSelectSection(sectionId: string) {
-    if (sectionId === 'process-intelligence') {
+    if (
+      sectionId === 'process-intelligence' ||
+      sectionId === 'sop-management' ||
+      sectionId === 'process-optimization'
+    ) {
       navigate('/process-intelligence');
       return;
     }

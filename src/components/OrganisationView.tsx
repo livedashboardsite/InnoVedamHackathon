@@ -38,6 +38,13 @@ import { SopComparisonPanel } from './SopComparisonPanel';
 import { OperationalIntelligencePanel } from './OperationalIntelligencePanel';
 import { ProcessOptimizationPanel } from './ProcessOptimizationPanel';
 import { LiveOrganizationPanel } from './LiveOrganizationPanel';
+import {
+  DropdownSelect,
+  FilterBar,
+  GlassModal,
+  KpiCard,
+  StatusBadge,
+} from './common/SaasPrimitives';
 import { ApiError, getStoredToken } from '../services/apiClient';
 import { processIntelligenceService } from '../services/processIntelligenceService';
 import type {
@@ -72,6 +79,13 @@ export function OrganisationView({
     'all' | 'overview' | 'discovery' | 'sop' | 'bottlenecks' | 'intelligence' | 'cases'
   >('all');
   const [caseSearch, setCaseSearch] = useState<string>('');
+  const [statusFilter, setStatusFilter] = useState<string>('ALL');
+  const [classificationFilter, setClassificationFilter] = useState<string>('ALL');
+  const [activityFilter, setActivityFilter] = useState<string>('ALL');
+  const [variantFilter, setVariantFilter] = useState<string>('ALL');
+  const [dateRangeFilter, setDateRangeFilter] = useState<string>('ALL');
+  const [selectedCaseId, setSelectedCaseId] = useState<string | null>(null);
+  const [lastAnalyzedAt, setLastAnalyzedAt] = useState<string | null>(null);
   const [uploadStatus, setUploadStatus] = useState<{ type: 'ok' | 'err'; msg: string } | null>(null);
   const [whatIfActivity, setWhatIfActivity] = useState<string>('');
   const [whatIfReductionPct, setWhatIfReductionPct] = useState<number>(40);
@@ -139,6 +153,7 @@ export function OrganisationView({
               ...prev,
               [deptKey]: apiRes.bottleneck_analysis,
             }));
+            setLastAnalyzedAt(new Date().toISOString().slice(11, 19) + ' UTC');
             backendNote = ` + backend API analyzed ${apiRes.validation.total_cases} cases / ${apiRes.validation.total_event_records} events`;
           } catch (err) {
             hasError = true;
@@ -464,6 +479,47 @@ export function OrganisationView({
 
                 {(sectionView === 'all' || sectionView === 'overview') && (
                   <>
+                {/* 6 Overview KPI Cards + Dataset Status */}
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono-data" style={{ color: 'var(--text-muted)' }}>
+                  <span>
+                    Dataset: <strong style={{ color: 'var(--text-primary)' }}>{currentAnalysis.fileName}</strong>
+                  </span>
+                  <span>
+                    Status:{' '}
+                    <strong style={{ color: backendResults[activeTab] ? 'var(--emerald)' : 'var(--teal-primary)' }}>
+                      {backendResults[activeTab] ? 'Backend API Verified' : 'Client Engine Parity'}
+                    </strong>
+                    {lastAnalyzedAt ? ` • Analyzed at ${lastAnalyzedAt}` : ''}
+                  </span>
+                </div>
+
+                <div className="grid gap-3.5 grid-cols-2 sm:grid-cols-3 lg:grid-cols-6">
+                  <KpiCard label="Total Cases" value={currentAnalysis.cases.length} accent="neutral" />
+                  <KpiCard label="Completed" value={currentAnalysis.completedCaseCount} accent="emerald" />
+                  <KpiCard label="Incomplete (P4)" value={currentAnalysis.incompleteCaseCount} accent="blue" />
+                  <KpiCard
+                    label="Process Variants"
+                    value={
+                      backendResults[activeTab]?.process_discovery.unique_variant_count ??
+                      new Set(currentAnalysis.cases.map((c) => c.orderedPath.join('->'))).size
+                    }
+                    accent="neutral"
+                  />
+                  <KpiCard
+                    label="Bottlenecks"
+                    value={
+                      backendResults[activeTab]?.bottleneck_analysis?.bottleneck_activities?.length ??
+                      currentAnalysis.activityBottlenecks.length
+                    }
+                    accent="amber"
+                  />
+                  <KpiCard
+                    label="Deviations"
+                    value={currentAnalysis.deviations.length}
+                    accent="danger"
+                  />
+                </div>
+
                 {/* Top KPIs */}
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                   <div className="rounded-2xl p-5" style={{ background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)' }}>
@@ -567,7 +623,20 @@ export function OrganisationView({
                             {dev.explanation}
                           </p>
                           <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono-data" style={{ color: 'var(--text-muted)' }}>
-                            <span>Cases ({dev.caseCount}): {dev.caseIds.join(', ')}</span>
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span>Cases ({dev.caseCount}):</span>
+                              {dev.caseIds.map((cid) => (
+                                <button
+                                  key={cid}
+                                  type="button"
+                                  onClick={() => setSelectedCaseId(cid)}
+                                  className="rounded-md px-1.5 py-0.5 text-[11px] bg-blue-500/15 text-[#93C5FD] border border-blue-400/30 hover:bg-blue-500/25 transition cursor-pointer"
+                                  title={`Inspect timeline for ${cid}`}
+                                >
+                                  {cid}
+                                </button>
+                              ))}
+                            </div>
                             <span>
                               {dev.avgCycleMinutes}m vs {dev.standardAvgMinutes}m ({dev.deltaPct > 0 ? '+' : ''}{dev.deltaPct}%)
                             </span>
@@ -725,6 +794,12 @@ export function OrganisationView({
                           className="rounded-xl p-4 space-y-3"
                           style={{ background: 'var(--bg-elevated)', border: '1px solid var(--border-subtle)' }}
                         >
+                          <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-white/[0.08]">
+                            <StatusBadge label="Simulated Projection (Non-Historical)" tone="amber" />
+                            <span className="text-[11px] font-mono-data text-[#94A3B8]">
+                              Actual Baseline: {whatIfResult.baselineAvgCycleMinutes}m &rarr; Projected: {whatIfResult.newEstimatedAvgCycleMinutes}m
+                            </span>
+                          </div>
                           <div className="grid grid-cols-2 gap-3">
                             <div>
                               <div className="text-xs font-mono-data" style={{ color: 'var(--text-muted)' }}>
@@ -839,16 +914,78 @@ export function OrganisationView({
                   className="rounded-2xl p-5 overflow-x-auto space-y-3"
                   style={{ background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)' }}
                 >
-                  <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-end justify-between gap-3">
                     <h2 className="font-display text-xl font-semibold">Reconstructed Cases</h2>
-                    <div className="flex items-center gap-2">
+                    <FilterBar className="p-3">
+                      <DropdownSelect
+                        id="case-status-filter"
+                        label="Case Status"
+                        value={statusFilter}
+                        onChange={setStatusFilter}
+                        options={[
+                          { value: 'ALL', label: 'All Statuses' },
+                          { value: 'Completed', label: 'Completed' },
+                          { value: 'Incomplete', label: 'Incomplete (P4)' },
+                        ]}
+                      />
+                      <DropdownSelect
+                        id="case-class-filter"
+                        label="Classification"
+                        value={classificationFilter}
+                        onChange={setClassificationFilter}
+                        options={[
+                          { value: 'ALL', label: 'All Classifications' },
+                          ...Array.from(
+                            new Set(currentAnalysis.cases.flatMap((c) => c.tags))
+                          ).map((tag) => ({ value: tag, label: tag })),
+                        ]}
+                      />
+                      <DropdownSelect
+                        id="case-act-filter"
+                        label="Activity"
+                        value={activityFilter}
+                        onChange={setActivityFilter}
+                        options={[
+                          { value: 'ALL', label: 'All Activities' },
+                          ...currentAnalysis.processNodes.map((act) => ({
+                            value: act,
+                            label: act,
+                          })),
+                        ]}
+                      />
+                      <DropdownSelect
+                        id="case-variant-filter"
+                        label="Process Variant"
+                        value={variantFilter}
+                        onChange={setVariantFilter}
+                        options={[
+                          { value: 'ALL', label: 'All Variants' },
+                          ...Array.from(
+                            new Set(currentAnalysis.cases.map((c) => c.orderedPath.join(' → ')))
+                          ).map((path) => ({
+                            value: path,
+                            label: path.length > 38 ? path.slice(0, 35) + '...' : path,
+                          })),
+                        ]}
+                      />
+                      <DropdownSelect
+                        id="case-date-filter"
+                        label="Date Range"
+                        value={dateRangeFilter}
+                        onChange={setDateRangeFilter}
+                        options={[
+                          { value: 'ALL', label: 'All Dates' },
+                          { value: 'RECENT', label: 'Latest 50% Cases' },
+                          { value: 'EARLY', label: 'Earliest 50% Cases' },
+                        ]}
+                      />
                       <input
                         type="search"
                         value={caseSearch}
                         onChange={(e) => setCaseSearch(e.target.value)}
-                        placeholder="Search case ID, status, or activity..."
+                        placeholder="Search case ID or path..."
                         aria-label="Search reconstructed cases"
-                        className="rounded-xl px-3 py-1.5 text-xs font-mono-data w-60"
+                        className="rounded-xl px-3 py-2 text-xs font-mono-data w-52"
                         style={{
                           background: 'var(--bg-elevated)',
                           color: 'var(--text-primary)',
@@ -856,7 +993,7 @@ export function OrganisationView({
                         }}
                       />
                       <NatureBadge nature="Observed" />
-                    </div>
+                    </FilterBar>
                   </div>
                   <table className="w-full text-left text-sm">
                     <thead>
@@ -870,7 +1007,33 @@ export function OrganisationView({
                     </thead>
                     <tbody>
                       {currentAnalysis.cases
-                        .filter((c) => {
+                        .filter((c, idx, arr) => {
+                          if (statusFilter === 'Completed' && c.isIncomplete) return false;
+                          if (statusFilter === 'Incomplete' && !c.isIncomplete) return false;
+                          if (
+                            classificationFilter !== 'ALL' &&
+                            !c.tags.includes(classificationFilter as never)
+                          ) {
+                            return false;
+                          }
+                          if (
+                            activityFilter !== 'ALL' &&
+                            !c.orderedPath.includes(activityFilter)
+                          ) {
+                            return false;
+                          }
+                          if (
+                            variantFilter !== 'ALL' &&
+                            c.orderedPath.join(' → ') !== variantFilter
+                          ) {
+                            return false;
+                          }
+                          if (dateRangeFilter === 'RECENT' && idx < Math.floor(arr.length / 2)) {
+                            return false;
+                          }
+                          if (dateRangeFilter === 'EARLY' && idx >= Math.ceil(arr.length / 2)) {
+                            return false;
+                          }
                           const q = caseSearch.trim().toLowerCase();
                           if (!q) return true;
                           return (
@@ -883,7 +1046,13 @@ export function OrganisationView({
                         .map((c) => (
                         <tr key={c.case_id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
                           <td className="py-3 pr-3 font-mono-data font-semibold">
-                            {c.case_id}
+                            <button
+                              type="button"
+                              onClick={() => setSelectedCaseId(c.case_id)}
+                              className="text-left text-[#93C5FD] hover:text-white underline decoration-[#3B82F6]/50 underline-offset-4 cursor-pointer"
+                            >
+                              {c.case_id}
+                            </button>
                             <div className="text-[11px] font-normal" style={{ color: 'var(--text-muted)' }}>
                               {c.status} &bull; {c.route_authorization}
                             </div>
@@ -918,6 +1087,63 @@ export function OrganisationView({
           )}
         </motion.div>
       </AnimatePresence>
+
+      {/* Case Event Timeline Modal */}
+      {(() => {
+        const selectedCase = selectedCaseId && currentAnalysis
+          ? currentAnalysis.cases.find((c) => c.case_id === selectedCaseId) ?? null
+          : null;
+        return (
+          <GlassModal
+            open={Boolean(selectedCase)}
+            onClose={() => setSelectedCaseId(null)}
+            title={selectedCase ? `Case Timeline: ${selectedCase.case_id}` : 'Case Timeline'}
+            subtitle={
+              selectedCase
+                ? `${selectedCase.status} • ${selectedCase.totalElapsedMinutes}m elapsed (${selectedCase.totalWaitMinutes}m wait / ${selectedCase.totalWorkMinutes}m work)`
+                : undefined
+            }
+          >
+            {selectedCase && (
+              <div className="space-y-4">
+                <div className="flex flex-wrap gap-1.5">
+                  {selectedCase.tags.map((t) => (
+                    <ClassificationBadge key={t} tag={t} />
+                  ))}
+                </div>
+                <div className="rounded-xl p-3.5 bg-slate-50/90 border border-slate-200/80 text-xs font-mono-data text-slate-700">
+                  Ordered Path: {selectedCase.orderedPath.join(' → ')}
+                </div>
+                <div className="space-y-2">
+                  {selectedCase.steps.map((step, idx) => (
+                    <div
+                      key={`${step.step_instance}-${idx}`}
+                      className="rounded-xl p-3 bg-white/80 border border-slate-200/80 flex flex-wrap items-center justify-between gap-2 text-xs"
+                    >
+                      <div>
+                        <div className="font-semibold text-slate-900">
+                          {idx + 1}. {step.activity}{' '}
+                          <span className="text-[11px] font-normal text-slate-500">
+                            ({step.department} &bull; {step.actor_id})
+                          </span>
+                        </div>
+                        <div className="font-mono-data text-[11px] text-slate-500 mt-0.5">
+                          {step.startTime ? new Date(step.startTime).toISOString() : 'No Start'} →{' '}
+                          {step.completeTime ? new Date(step.completeTime).toISOString() : 'In Progress'}
+                        </div>
+                      </div>
+                      <div className="font-mono-data text-right">
+                        <div className="text-[#2563EB]">Work: {step.workMinutes}m</div>
+                        <div className="text-amber-600">Wait: {step.waitMinutes}m</div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </GlassModal>
+        );
+      })()}
         </>
       )}
     </div>

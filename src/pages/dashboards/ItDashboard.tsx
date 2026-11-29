@@ -31,6 +31,8 @@ const SECTIONS: NavSectionItem[] = [
   { id: 'incidents', label: 'Incident Management', icon: AlertTriangle },
   { id: 'it-analytics', label: 'IT Analytics', icon: BarChart3 },
   { id: 'process-intelligence', label: 'Process Intelligence', icon: GitMerge },
+  { id: 'sop-management', label: 'SOP Management', icon: CheckCircle2 },
+  { id: 'process-optimization', label: 'Process Optimization', icon: BarChart3 },
 ];
 
 const MOCK_SECTIONS: Record<string, PlaceholderSectionData> = {
@@ -269,7 +271,11 @@ export function ItDashboard() {
   }
 
   function handleSelectSection(sectionId: string) {
-    if (sectionId === 'process-intelligence') {
+    if (
+      sectionId === 'process-intelligence' ||
+      sectionId === 'sop-management' ||
+      sectionId === 'process-optimization'
+    ) {
       navigate('/process-intelligence');
       return;
     }

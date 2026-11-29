@@ -37,6 +37,8 @@ const SECTIONS: NavSectionItem[] = [
   { id: 'events', label: 'Event Logs', icon: Activity },
   { id: 'notifications', label: 'Notifications', icon: Bell },
   { id: 'process-intelligence', label: 'Process Intelligence', icon: GitMerge },
+  { id: 'sop-management', label: 'SOP Management', icon: ClipboardList },
+  { id: 'process-optimization', label: 'Process Optimization', icon: BarChart3 },
 ];
 
 export function HrDashboard() {
@@ -44,7 +46,11 @@ export function HrDashboard() {
   const [activeSection, setActiveSection] = useState('overview');
 
   function handleSelectSection(sectionId: string) {
-    if (sectionId === 'process-intelligence') {
+    if (
+      sectionId === 'process-intelligence' ||
+      sectionId === 'sop-management' ||
+      sectionId === 'process-optimization'
+    ) {
       navigate('/process-intelligence');
       return;
     }

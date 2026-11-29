@@ -87,8 +87,8 @@ export function CreateOrganizationPage() {
       activeTab="create"
     >
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-        <div className="flex items-center gap-2 rounded-xl border border-violet-200 bg-violet-50 px-3.5 py-2.5 text-xs font-medium text-violet-900">
-          <ShieldCheck className="h-4 w-4 shrink-0 text-violet-700" />
+        <div className="flex items-center gap-2 rounded-xl border border-[rgba(59,130,246,0.3)] bg-[#2563EB]/10 px-3.5 py-2.5 text-xs font-medium text-[#CBEAFF]">
+          <ShieldCheck className="h-4 w-4 shrink-0 text-[#3B82F6]" />
           <span>
             The founding user is automatically provisioned as{' '}
             <strong>Organization Admin</strong>.
@@ -198,7 +198,7 @@ export function CreateOrganizationPage() {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-violet-700 px-4 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-violet-800 disabled:opacity-60 transition cursor-pointer"
+          className="lumen-btn-primary w-full inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold disabled:opacity-60 cursor-pointer"
         >
           {isSubmitting ? (
             <>
@@ -213,9 +213,9 @@ export function CreateOrganizationPage() {
           )}
         </button>
 
-        <p className="text-center text-sm text-slate-600 pt-2">
+        <p className="text-center text-sm text-[#94A3B8] pt-2">
           Already have an account?{' '}
-          <Link to="/login" className="font-semibold text-violet-700 hover:text-violet-800">
+          <Link to="/login" className="font-semibold text-[#3B82F6] hover:text-[#60A5FA]">
             Sign in
           </Link>
         </p>

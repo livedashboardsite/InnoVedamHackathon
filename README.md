@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&customColorList=6,11,20&height=240&section=header&text=Unwritten%20Process&fontSize=56&fontColor=ffffff&animation=fadeIn&fontAlignY=36&desc=Operational%20%26%20Dependency%20Intelligence%20SaaS&descSize=18&descAlignY=58" alt="Unwritten Process banner" width="100%"/>
+
 
 <a href="https://git.io/typing-svg">
   <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=22&duration=3000&pause=900&color=818CF8&center=true&vCenter=true&width=760&lines=See+the+process+nobody+wrote+down;Upload+.xlsx+%E2%86%92+instant+process+intelligence;Find+bottlenecks%2C+violations+and+hidden+risks;Know+what+breaks+%E2%80%94+before+it+breaks;100%25+client-side.+Zero+backend.+Zero+paid+APIs." alt="Typing animation" />
